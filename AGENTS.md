@@ -1,6 +1,6 @@
 # AGENTS.md — building a games space for the Muse Charm
 
-Instructions and hard-won platform facts for an agent building a Charm games launcher like this one. Everything here was learned by building 21 games and testing them on real hardware; where a fact is device-verified it says so.
+Instructions and hard-won platform facts for an agent building a Charm games launcher like this one. Everything here was learned by building 20+ games and testing them on real hardware; where a fact is device-verified it says so. New to this? [GETTING-STARTED.md](GETTING-STARTED.md) turns this reference into a step-by-step build order.
 
 ## Deliverable shape
 

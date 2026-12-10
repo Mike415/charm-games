@@ -81,6 +81,13 @@ button:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
 @keyframes pffftPop{0%{opacity:0;transform:rotate(-7deg) scale(.6)}15%{opacity:1;transform:rotate(-7deg) scale(1.12)}
   35%{transform:rotate(-7deg) scale(1)}80%{opacity:1}100%{opacity:0;transform:rotate(-7deg) scale(1.05) translateY(-16px)}}
 #whoopeeHint{top:344px}
+#prankBtn{position:absolute;left:48px;right:48px;top:308px;height:54px;border-radius:18px;
+  background:var(--card2);color:var(--ink);border:1px solid var(--line);
+  font-size:20px;font-weight:900;white-space:nowrap;z-index:15}
+#prankBtn:active{filter:brightness(1.15)}
+#prankBtn.on{background:#facc15;color:#111;border-color:#facc15}
+#prankBtn.failed{background:#7c2d12;color:#fed7aa;border-color:#ea580c}
+#prankBtn.unsupported{opacity:.55}
 #whoopeeBtn{background:#e11d48;color:#fff}
 #view-whoopee.armed #whoopeeBtn{background:#dc2626;box-shadow:0 0 0 3px #fca5a5 inset}
 #view-whoopee.cooldown #whoopeeBtn{background:#92400e;color:#fff}
@@ -310,37 +317,8 @@ button:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
 #truckHint{position:absolute;left:48px;right:48px;top:392px;text-align:center;font-size:20px;font-weight:900;
   color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.85);z-index:10;pointer-events:none;margin:0}
 
-/* ---------- 20 Questions ---------- */
-.twentyPane{position:absolute;left:48px;right:48px;top:132px;bottom:48px}
-#twentyQMark{width:130px;height:130px;margin:2px auto 0;border-radius:50%;background:#312e81;
-  display:flex;align-items:center;justify-content:center;font-size:76px;font-weight:900;color:#c7d2fe}
-.twentyIntro{margin:16px 0 0;text-align:center;font-size:24px;font-weight:800;line-height:1.35}
-#twentyProgress{text-align:center;font-size:17px;font-weight:800;letter-spacing:1px;color:var(--muted);margin:2px 0 0}
-#twentyQuestion{margin:14px 0 0;text-align:center;font-size:30px;font-weight:900;line-height:1.3}
-#twentyAnswers{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.twentyAns{height:64px;border-radius:18px;font-size:22px;font-weight:900;color:#fff}
-.twentyAns:active{filter:brightness(1.2)}
-#twentyAnsYes{background:#16a34a}
-#twentyAnsNo{background:#dc2626}
-#twentyAnsSome{background:#b45309}
-#twentyAnsDk{background:#334155}
-.twentyGuessLabel{margin:8px 0 0;text-align:center;font-size:26px;font-weight:800;color:var(--muted)}
-#twentyGuessName{margin:6px 0 0;text-align:center;font-size:44px;font-weight:900;line-height:1.1;color:#fde68a}
-#twentyGuessSub{margin:10px 0 0;text-align:center;font-size:18px;color:var(--muted)}
-.twentyBtns{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:10px}
-.twentyBtn{height:56px;border-radius:18px;font-size:22px;font-weight:900}
-.twentyBtn:active{filter:brightness(1.15)}
-.twentyBtn.yes{background:#16a34a;color:#fff}
-.twentyBtn.no{background:#334155;color:#fff}
-.twentyBtn.primary{background:#facc15;color:#111}
-.twentyBig{margin:12px 0 0;text-align:center;font-size:34px;font-weight:900;line-height:1.2}
-.twentySub{margin:10px 0 0;text-align:center;font-size:19px;color:var(--muted);line-height:1.4}
-#twentyConfetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-#twentyConfetti span{position:absolute;top:-18px;width:10px;height:14px;border-radius:2px;animation:confettiFall linear forwards}
-@keyframes confettiFall{to{transform:translateY(340px) rotate(720deg);opacity:.15}}
 @media (prefers-reduced-motion:reduce){
   #view-whoopee.armed #cushionWrap{animation:none}
-  #twentyConfetti{display:none}
 }
 
 /* =====================================================================
@@ -368,10 +346,11 @@ button:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
 .overlayPanel p{font-size:20px;margin-bottom:10px}
 .overlayPanel .scoreBig{font-size:54px}
 .panelBtn{height:54px;border-radius:18px;font-size:24px;margin-top:8px}
-/* Whoopee Cushion */
-#cushionWrap{top:122px;width:348px;height:224px}
-#pffft{top:188px;font-size:64px}
-#whoopeeHint{top:348px;font-size:19px;white-space:nowrap}
+/* Whoopee Cushion — cushion sized to leave room for the prank toggle
+   (54px) between the hint and the arm button, all inside the safe box */
+#cushionWrap{top:120px;width:246px;height:158px}
+#pffft{top:162px;font-size:56px}
+#whoopeeHint{top:281px;font-size:18px;white-space:nowrap}
 #whoopeeBtn{height:60px}
 #view-whoopee.armed #whoopeeBtn{font-size:33px;letter-spacing:1px}
 @keyframes cushionDeflate{0%{transform:translateX(-50%) scale(1,1) rotate(0)}
@@ -496,23 +475,6 @@ button:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
 .kidHud{top:136px;height:60px;padding:0 20px;border-radius:18px;
   font-size:28px;line-height:60px}
 #truckHint{top:394px;font-size:23px}
-/* 20 Questions */
-.twentyPane{top:124px}
-#twentyQMark{width:138px;height:138px;margin-top:4px;font-size:82px}
-.twentyIntro{margin-top:14px;font-size:26px}
-#twentyProgress{width:fit-content;margin:0 auto;padding:6px 18px;border-radius:999px;
-  background:var(--card2);font-size:20px}
-#twentyQuestion{margin-top:18px;font-size:34px}
-#twentyAnswers{gap:10px}
-.twentyAns{height:72px;border-radius:20px;font-size:25px}
-.twentyGuessLabel{margin-top:10px;font-size:30px}
-#twentyGuessName{margin-top:8px;font-size:58px}
-#twentyGuessSub{margin-top:12px;font-size:21px}
-.twentyBtns{gap:10px}
-.twentyBtn{height:68px;border-radius:20px;font-size:25px}
-.twentyBig{margin-top:56px;font-size:42px}
-.twentySub{margin-top:12px;font-size:22px}
-#twentyConfetti span{width:12px;height:16px}
 
 /* =====================================================================
    Safe-box expansion: the 48-432 box holds what must be read or tapped
@@ -701,7 +663,7 @@ button:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
   .tamaStat.pulse .tamaBarTrack,#tamaMedsBtn:not([hidden]){animation:none}
 }
 
-/* Trash Truck (for Connor, 3): full-bleed street scene; the only
+/* Trash Truck (for the 3-year-old): full-bleed street scene; the only
    controls are two huge arrows in the bottom corners and a big LIFT
    button bottom-centre, all inside the safe box. No reading needed:
    the arrow toward the can glows, LIFT pulses when lined up. The
@@ -744,7 +706,8 @@ button:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
     box-shadow:0 0 0 9px rgba(34,197,94,.4),0 10px 22px rgba(0,0,0,.35)}}
 /* Dump finale: the arrows step aside at the transfer station and one
    huge DUMP button takes the bottom centre. It only ever appears once
-   parked, and nothing happens until Connor taps it (or the truck). */
+   parked, and nothing happens until the younger kid taps it
+   (or the truck). */
 #trashDump{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);
   width:176px;height:84px;border-radius:26px;background:#ea580c;color:#fff;
   z-index:16;display:flex;align-items:center;justify-content:center;gap:9px;
@@ -762,7 +725,7 @@ button:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
   .trashArrow.hintGlow,#trashLift,#trashDump,#trashProgress span.done{animation:none}
 }
 
-/* Car Wash (for Connor, 3): full-bleed wash bay; the stage pill in the
+/* Car Wash (for the 3-year-old): full-bleed wash bay; the stage pill in the
    header band is the only readout (four pictures, no reading), back
    button top-left. Hold-and-drag is the main interaction: drag the
    sponge over the car to scrub, drag the hose to rinse. Tap-the-dirt
@@ -806,7 +769,7 @@ button:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
 #fireHint .fireHintSub{display:block;font-size:18px;font-weight:700;color:#c7d2fe}
 #fireHint.faded{opacity:0;transform:translateX(-50%) translateY(-12px)}
 
-/* Make Ten (for Jordan, 5): falling numbered pieces full-bleed;
+/* Make Ten (for the 5-year-old): falling numbered pieces full-bleed;
    target pill, live equation bar and streak inside the safe box.
    Big side arrows (hold or tap) plus grab-the-bucket slide move the
    catcher along the bottom. */
@@ -1044,6 +1007,7 @@ button:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
     </div>
     <div id="pffft" aria-hidden="true">PFFFT!</div>
     <p class="hint" id="whoopeeHint">Arm it, then sit on it — or tap anywhere</p>
+    <button id="prankBtn" type="button" aria-pressed="false">🛋️ Prank mode: keep awake OFF</button>
     <button class="bigBtn" id="whoopeeBtn" type="button">Tap to Arm</button>
   </section>
 
@@ -1303,60 +1267,6 @@ button:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
     <p id="truckHint">Hold to drive!</p>
   </section>
 
-  <!-- ================= 14. 20 Questions ================= -->
-  <section class="view" id="view-twenty" aria-label="20 Questions">
-    <header class="ghead">
-      <button class="backBtn" data-back aria-label="Back to games">‹</button>
-      <div class="headSlot"><h2 class="gtitle">20 Questions</h2></div>
-    </header>
-    <div class="twentyPane" id="twentyStart">
-      <div id="twentyQMark" aria-hidden="true">?</div>
-      <p class="twentyIntro">Think of something, and I'll guess it in 20 questions!</p>
-    </div>
-    <div class="twentyPane" id="twentyAsk" hidden>
-      <p id="twentyProgress">Question 1 of 20</p>
-      <p id="twentyQuestion">Is it alive?</p>
-      <div id="twentyAnswers">
-        <button class="twentyAns" id="twentyAnsYes" data-ans="yes" type="button">Yes</button>
-        <button class="twentyAns" id="twentyAnsNo" data-ans="no" type="button">No</button>
-        <button class="twentyAns" id="twentyAnsSome" data-ans="sometimes" type="button">Sometimes</button>
-        <button class="twentyAns" id="twentyAnsDk" data-ans="dk" type="button">Don't Know</button>
-      </div>
-    </div>
-    <div class="twentyPane" id="twentyGuess" hidden>
-      <p class="twentyGuessLabel">Is it…</p>
-      <p id="twentyGuessName">A CAT?</p>
-      <p id="twentyGuessSub"></p>
-      <div class="twentyBtns">
-        <button class="twentyBtn yes" id="twentyGotIt" type="button">You got it!</button>
-        <button class="twentyBtn no" id="twentyNopeBtn" type="button">Nope</button>
-      </div>
-    </div>
-    <div class="twentyPane" id="twentyWin" hidden>
-      <div id="twentyConfetti" aria-hidden="true"></div>
-      <p class="twentyBig">🎉 I got it!</p>
-      <p class="twentySub" id="twentyWinText">I guessed it in 7 questions!</p>
-      <div class="twentyBtns">
-        <button class="twentyBtn primary" data-twenty-again type="button">Play Again</button>
-      </div>
-    </div>
-    <div class="twentyPane" id="twentyNope" hidden>
-      <p class="twentyBig">You win this time!</p>
-      <p class="twentySub">Good one — I was so sure I had it. Want another round?</p>
-      <div class="twentyBtns">
-        <button class="twentyBtn primary" data-twenty-again type="button">Play Again</button>
-      </div>
-    </div>
-    <div class="twentyPane" id="twentyStumped" hidden>
-      <p class="twentyBig">Hmm, you stumped me!</p>
-      <p class="twentySub">Those answers don't match anything I know. You win this round!</p>
-      <div class="twentyBtns">
-        <button class="twentyBtn primary" data-twenty-again type="button">Play Again</button>
-      </div>
-    </div>
-    <button class="bigBtn" id="twentyStartBtn" type="button" style="background:#facc15;color:#111">▶ Start</button>
-  </section>
-
   <!-- ================= 15. Trash Truck ================= -->
   <section class="view" id="view-trash" aria-label="Trash Truck">
     <header class="ghead">
@@ -1466,7 +1376,7 @@ button:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
 (function(){
 "use strict";
 /* =====================================================================
-   Charm Games — twenty-one mini-games in one 480x480 Charm space.
+   Charm Games — twenty mini-games in one 480x480 Charm space.
    Each game is a separate view module (enter/exit) so it could split
    into its own space later. Shared: stage fit, audio engine, sensor hub.
    ===================================================================== */
@@ -1803,7 +1713,88 @@ var WhoopeeGame=(function(){
   var SETTLE_STILL_MS=70;       /* stillness must hold this long */
   var COOLDOWN_MS=900;          /* re-arm delay; one sit, one fart */
   var view=$('view-whoopee'),btn=$('whoopeeBtn'),hint=$('whoopeeHint');
+  var prankBtn=$('prankBtn');
   var state='unarmed',timer=null; /* unarmed | armed | cooldown */
+  /* Prank mode: the Charm sleeps when covered (blanket/cushion), which
+     kills the sit trigger. While prank mode is ON we hold a Screen Wake
+     Lock so the screen and sensors stay live under cover. The lock is
+     released when the toggle goes off or the player leaves the view,
+     and re-acquired on visibilitychange/pageshow (the UA drops wake
+     locks whenever the page is hidden). If the Wake Lock API is absent
+     in this WebView the toggle says so instead of pretending. */
+  var prankOn=false,wakeLock=null,wakeLockPending=false,wakeLockFailed=false;
+  function wakeLockSupported(){
+    try{return !!(navigator.wakeLock&&
+      typeof navigator.wakeLock.request==='function');}
+    catch(e){return false;}
+  }
+  function renderPrank(){
+    var supported=wakeLockSupported();
+    prankBtn.classList.toggle('on',supported&&prankOn&&!wakeLockFailed);
+    prankBtn.classList.toggle('failed',supported&&prankOn&&wakeLockFailed);
+    prankBtn.classList.toggle('unsupported',!supported);
+    prankBtn.disabled=!supported;
+    prankBtn.setAttribute('aria-pressed',supported&&prankOn?'true':'false');
+    if(!supported)prankBtn.textContent='🛋️ Prank mode: not supported here';
+    else if(prankOn&&wakeLockFailed)
+      prankBtn.textContent="🛋️ Prank mode: couldn't keep awake";
+    else prankBtn.textContent='🛋️ Prank mode: keep awake '+(prankOn?'ON':'OFF');
+  }
+  function requestWakeLock(){
+    if(!prankOn||wakeLock||wakeLockPending)return;
+    if(!wakeLockSupported()){renderPrank();return;}
+    wakeLockPending=true;
+    var p;
+    try{p=navigator.wakeLock.request('screen');}
+    catch(e){wakeLockPending=false;wakeLockFailed=true;renderPrank();return;}
+    if(!p||typeof p.then!=='function'){
+      wakeLockPending=false;wakeLockFailed=true;renderPrank();return;
+    }
+    p.then(function(sentinel){
+      wakeLockPending=false;
+      /* Toggled off / left the view while the request was in flight:
+         hand the lock straight back. */
+      if(!prankOn){
+        try{var r=sentinel&&sentinel.release&&sentinel.release();
+          if(r&&r.catch)r.catch(function(){});}catch(e){}
+        renderPrank();return;
+      }
+      wakeLock=sentinel;wakeLockFailed=false;
+      try{
+        if(sentinel&&typeof sentinel.addEventListener==='function')
+          sentinel.addEventListener('release',function(){
+            if(wakeLock===sentinel)wakeLock=null;
+          });
+      }catch(e){}
+      renderPrank();
+    },function(){
+      wakeLockPending=false;wakeLockFailed=true;renderPrank();
+    });
+  }
+  function releaseWakeLock(){
+    var lock=wakeLock;wakeLock=null;
+    if(!lock)return;
+    try{var r=lock.release&&lock.release();
+      if(r&&r.catch)r.catch(function(){});}catch(e){}
+  }
+  function setPrank(on){
+    if(on&&!wakeLockSupported()){prankOn=false;renderPrank();return;}
+    prankOn=!!on;wakeLockFailed=false;
+    if(prankOn)requestWakeLock();else releaseWakeLock();
+    renderPrank();
+  }
+  prankBtn.addEventListener('click',function(){
+    if(!wakeLockSupported()){renderPrank();return;}
+    setPrank(!prankOn);buzz(14);
+  });
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible'&&prankOn&&
+       view.classList.contains('active'))requestWakeLock();
+  });
+  window.addEventListener('pageshow',function(){
+    if(prankOn&&view.classList.contains('active'))requestWakeLock();
+  });
+  renderPrank();
   var accelSamples=[],settleCandidate=null,stillSince=0,lastTriggerAt=0;
   function clearDetection(){accelSamples=[];settleCandidate=null;stillSince=0;}
   function noteAccelSample(mag,now){
@@ -2037,14 +2028,23 @@ var WhoopeeGame=(function(){
   btn.addEventListener('click',function(){if(state==='unarmed')arm();});
   view.addEventListener('pointerdown',function(e){
     if(state!=='armed')return;
-    if(e.target.closest('[data-back]')||e.target.closest('.startSensors'))return;
+    /* Toggling prank mode while armed must not set the cushion off */
+    if(e.target.closest('[data-back]')||e.target.closest('.startSensors')||
+       e.target.closest('#prankBtn'))return;
     trigger();
   });
   return{
     enter:function(){clearDetection();setState('unarmed');preloadFarts();
+      setPrank(false);
       SensorHub.setHandlers({onAccel:noteAccelSample});},
     exit:function(){clearTimeout(timer);clearDetection();
+      setPrank(false);
       view.classList.remove('triggered');setState('unarmed');},
+    /* debug/preview hook: prank-mode / wake-lock state */
+    prankInfo:function(){
+      return{on:prankOn,supported:wakeLockSupported(),
+        held:!!wakeLock,failed:wakeLockFailed};
+    },
     arm:arm,trigger:trigger,
     /* debug/preview hook: feed synthetic accel magnitudes (mag, nowMs) */
     sample:noteAccelSample,
@@ -3195,7 +3195,7 @@ var ReactionGame=(function(){
 })();
 
 /* ================= Game 10: Little Garden =================
-   Gentle, for Jordan (5): no fail state, no timers to beat, plants
+   Gentle, for the 5-year-old: no fail state, no timers to beat, plants
    never die. Tap empty plot = plant, tap again = water, watch it grow,
    tap the finished plant = harvest into the basket. */
 var GardenGame=(function(){
@@ -3713,8 +3713,8 @@ var TamaGame=(function(){
 })();
 
 /* ================= Game 12: Bubble Pop =================
-   Calm and endless for Connor (3) and Jordan (5): bubbles drift up,
-   tap to pop, bubbles that escape just fade. No fail state at all. */
+   Calm and endless for the 3-year-old and the 5-year-old:
+   bubbles drift up, tap to pop, bubbles that escape just fade. No fail state at all. */
 var BubbleGame=(function(){
   var canvas=$('bubbleCanvas'),ctx=canvas.getContext('2d'),countEl=$('bubbleCount');
   var W=384,H=308,COLORS=['#7dd3fc','#f9a8d4','#fde68a','#86efac','#c4b5fd','#fca5a5'];
@@ -4117,368 +4117,14 @@ var TruckGame=(function(){
   };
 })();
 
-/* ================= Game 14: 20 Questions =================
-   Think of something; the game asks up to 20 questions, filtering a
-   bank of common guessable things by attribute. Each turn it picks the
-   unused question that splits the remaining candidates most evenly, so
-   broad splits (alive? bigger than a breadbox? edible?) come first and
-   narrow category questions follow. One candidate left = early guess;
-   20 questions used = best guess; contradictory answers = stumped. */
-var TwentyGame=(function(){
-  /* [name, attrs, sometimesAttrs] — attrs are space-separated keys */
-  var ITEMS=[
-    /* Animals */
-    ['Dog','alive animal legs4 pet soft noise home outside fur'],
-    ['Cat','alive animal legs4 pet soft noise home fur climb'],
-    ['Horse','alive animal legs4 big outside pet fur'],
-    ['Cow','alive animal legs4 big outside noise fur horns'],
-    ['Pig','alive animal legs4 outside noise'],
-    ['Sheep','alive animal legs4 outside soft fur white'],
-    ['Chicken','alive animal outside noise home feathers beak wings','fly'],
-    ['Duck','alive animal swim fly outside noise feathers beak wings'],
-    ['Robin','alive animal fly outside noise feathers beak wings'],
-    ['Eagle','alive animal fly big outside feathers beak wings'],
-    ['Owl','alive animal fly outside noise feathers beak wings night'],
-    ['Penguin','alive animal swim outside soft feathers beak black white'],
-    ['Goldfish','alive animal swim pet home scales orangecolor'],
-    ['Shark','alive animal swim big scales gray sharp'],
-    ['Whale','alive animal swim big noise gray'],
-    ['Dolphin','alive animal swim big noise gray jump'],
-    ['Octopus','alive animal swim'],
-    ['Snake','alive animal outside swim scales'],
-    ['Frog','alive animal swim outside noise green jump'],
-    ['Butterfly','alive animal fly outside wings'],
-    ['Bee','alive animal fly outside noise wings sweet yellow black stripes sharp'],
-    ['Ant','alive animal outside black'],
-    ['Spider','alive animal outside home black'],
-    ['Mouse','alive animal pet home fur gray'],
-    ['Rabbit','alive animal legs4 pet soft outside fur jump'],
-    ['Bear','alive animal legs4 big outside fur climb'],
-    ['Lion','alive animal legs4 big noise fur'],
-    ['Tiger','alive animal legs4 big fur stripes orangecolor'],
-    ['Elephant','alive animal legs4 big gray'],
-    ['Monkey','alive animal outside noise fur climb'],
-    ['Panda','alive animal legs4 big outside soft fur climb black white'],
-    ['Koala','alive animal outside soft big fur gray climb'],
-    ['Kangaroo','alive animal big outside fur jump'],
-    ['Turtle','alive animal swim outside legs4 shell scales green'],
-    ['Lizard','alive animal outside legs4 scales green'],
-    ['Fox','alive animal legs4 outside fur orangecolor'],
-    ['Deer','alive animal legs4 big outside fur horns'],
-    ['Squirrel','alive animal outside soft fur climb'],
-    ['Bat','alive animal fly outside noise fur wings night black'],
-    /* Foods */
-    ['Apple','edible round sweet fruit red tree snack'],
-    ['Banana','edible sweet fruit yellow'],
-    ['Orange','edible round sweet fruit orangecolor tree'],
-    ['Strawberry','edible sweet round fruit red'],
-    ['Watermelon','edible round big sweet fruit red green'],
-    ['Grapes','edible round sweet fruit snack'],
-    ['Carrot','edible vegetable orangecolor'],
-    ['Broccoli','edible vegetable green'],
-    ['Corn','edible vegetable yellow'],
-    ['Pizza','edible round kitchen big'],
-    ['Hamburger','edible round kitchen'],
-    ['Ice cream','edible sweet kitchen soft snack'],
-    ['Cake','edible sweet kitchen big snack'],
-    ['Cookie','edible round sweet kitchen snack'],
-    ['Cheese','edible kitchen soft yellow'],
-    ['Egg','edible round kitchen breakfast white yellow shell'],
-    ['Popcorn','edible kitchen snack white'],
-    ['Chocolate','edible sweet kitchen snack'],
-    ['Spaghetti','edible kitchen'],
-    ['Donut','edible round sweet kitchen soft snack'],
-    /* Vehicles */
-    ['Bicycle','vehicle wheels outside sport metal'],
-    ['Car','vehicle wheels big outside noise home metal'],
-    ['Truck','vehicle wheels big outside noise tool metal'],
-    ['Bus','vehicle wheels big outside noise metal'],
-    ['Train','vehicle wheels big outside noise metal tracks'],
-    ['Airplane','vehicle fly big outside noise metal wings white'],
-    ['Boat','vehicle swim big outside noise'],
-    ['Rocket','vehicle fly big outside noise metal space white'],
-    ['Fire truck','vehicle wheels big outside noise metal red'],
-    ['Skateboard','wheels sport toy outside wood'],
-    /* Instruments */
-    ['Guitar','play noise home big strings wood'],
-    ['Piano','play big noise home strings keys wood black'],
-    ['Drum','play round noise wood'],
-    ['Trumpet','play noise metal yellow'],
-    ['Violin','play noise strings wood'],
-    /* Toys */
-    ['Soccer ball','round sport toy outside kick black white'],
-    ['Baseball','round sport toy outside throw white'],
-    ['Basketball','round sport toy outside throw orangecolor'],
-    ['Teddy bear','toy soft home fur'],
-    ['Doll','toy home soft plastic'],
-    ['Kite','toy fly outside plastic'],
-    ['Balloon','toy round outside'],
-    ['Puzzle','toy home plastic'],
-    /* Household & clothing */
-    ['Chair','furn home wood'],
-    ['Table','furn big home wood'],
-    ['Bed','furn big home soft wood'],
-    ['Book','home'],
-    ['Scissors','tool home metal sharp'],
-    ['Hammer','tool home noise metal wood'],
-    ['Screwdriver','tool home metal plastic'],
-    ['Hat','wear outside home'],
-    ['Shoe','wear outside'],
-    ['Shirt','wear home soft'],
-    ['Jacket','wear outside soft'],
-    ['Sunglasses','wear outside round plastic black'],
-    ['Watch','wear home metal electric'],
-    ['Phone','screen noise home plastic electric black'],
-    ['Computer','screen noise home big plastic electric keys black'],
-    ['Television','screen big noise home furn plastic electric black'],
-    /* Places */
-    ['Beach','place outside big swim'],
-    ['School','place big kids'],
-    ['Playground','place outside big kids'],
-    ['Park','place outside big green'],
-    ['Zoo','place outside big animals'],
-    ['Farm','place outside big animals growfood'],
-    ['House','place big livein wood'],
-    ['Castle','place big livein stone'],
-    /* People & characters */
-    ['Santa Claus','person soft magic red white'],
-    ['Tooth Fairy','person fly magic wings white'],
-    ['Superhero','person fly cape'],
-    ['Firefighter','person tool uniform'],
-    ['Doctor','person tool hospital white'],
-    ['Teacher','person'],
-    ['Baby','person alive home soft noise'],
-    ['Pirate','person outside black'],
-    /* Plants */
-    ['Flower','plant outside soft green'],
-    ['Tree','plant big outside wood green'],
-    ['Sunflower','plant outside round yellow green'],
-    ['Rose','plant outside soft red green']
-  ];
-  var BANK=ITEMS.map(function(it){
-    return{n:it[0],a:' '+it[1]+' ',s:' '+(it[2]||'')+' '};});
-  /* Ordered broad-first so ties favour the classic opening splits */
-  var QUESTIONS=[
-    {k:'alive',t:'Is it alive?'},
-    {k:'big',t:'Is it bigger than a breadbox?'},
-    {k:'edible',t:'Can you eat it?'},
-    {k:'animal',t:'Is it an animal?'},
-    {k:'plant',t:'Is it a plant?'},
-    {k:'place',t:'Is it a place?'},
-    {k:'person',t:'Is it a person?'},
-    {k:'vehicle',t:'Is it a vehicle?'},
-    {k:'fly',t:'Can it fly?'},
-    {k:'swim',t:'Is it found in the water?'},
-    {k:'wheels',t:'Does it have wheels?'},
-    {k:'legs4',t:'Does it have four legs?'},
-    {k:'pet',t:'Could it be a pet?'},
-    {k:'kitchen',t:'Would you find it in a kitchen?'},
-    {k:'play',t:'Can you play music on it?'},
-    {k:'wear',t:'Can you wear it?'},
-    {k:'screen',t:'Does it have a screen?'},
-    {k:'toy',t:'Is it a toy?'},
-    {k:'furn',t:'Is it furniture?'},
-    {k:'tool',t:'Is it a tool?'},
-    {k:'sport',t:'Is it used for a sport or game?'},
-    {k:'sweet',t:'Is it sweet?'},
-    {k:'round',t:'Is it round?'},
-    {k:'outside',t:'Do you mostly use it outside?'},
-    {k:'soft',t:'Is it soft?'},
-    {k:'noise',t:'Does it make noise?'},
-    {k:'home',t:'Is it something you keep at home?'},
-    {k:'fruit',t:'Is it a fruit?'},
-    {k:'vegetable',t:'Is it a vegetable?'},
-    {k:'tree',t:'Does it grow on a tree?'},
-    {k:'fur',t:'Does it have fur?'},
-    {k:'feathers',t:'Does it have feathers?'},
-    {k:'beak',t:'Does it have a beak?'},
-    {k:'wings',t:'Does it have wings?'},
-    {k:'night',t:'Is it awake at night?'},
-    {k:'stripes',t:'Does it have stripes?'},
-    {k:'shell',t:'Does it have a shell?'},
-    {k:'horns',t:'Does it have horns or antlers?'},
-    {k:'climb',t:'Can it climb trees?'},
-    {k:'jump',t:'Does it jump?'},
-    {k:'scales',t:'Does it have scales?'},
-    {k:'red',t:'Is it usually red?'},
-    {k:'green',t:'Is it usually green?'},
-    {k:'yellow',t:'Is it usually yellow?'},
-    {k:'orangecolor',t:'Is it usually orange?'},
-    {k:'white',t:'Is it usually white?'},
-    {k:'black',t:'Is it usually black?'},
-    {k:'gray',t:'Is it usually gray?'},
-    {k:'metal',t:'Is it made of metal?'},
-    {k:'wood',t:'Is it made of wood?'},
-    {k:'plastic',t:'Is it made of plastic?'},
-    {k:'electric',t:'Does it use electricity?'},
-    {k:'strings',t:'Does it have strings?'},
-    {k:'keys',t:'Does it have keys?'},
-    {k:'sharp',t:'Is it sharp?'},
-    {k:'kick',t:'Do you kick it?'},
-    {k:'throw',t:'Do you throw it?'},
-    {k:'snack',t:'Is it a snack?'},
-    {k:'breakfast',t:'Do you eat it for breakfast?'},
-    {k:'tracks',t:'Does it go on tracks?'},
-    {k:'space',t:'Does it go to space?'},
-    {k:'livein',t:'Do people live in it?'},
-    {k:'stone',t:'Is it made of stone?'},
-    {k:'kids',t:'Is it mainly for kids?'},
-    {k:'animals',t:'Are there animals there?'},
-    {k:'growfood',t:'Does food grow there?'},
-    {k:'magic',t:'Is it magic?'},
-    {k:'cape',t:'Does it wear a cape?'},
-    {k:'uniform',t:'Does it wear a uniform?'},
-    {k:'hospital',t:'Would you find them in a hospital?'}
-  ];
-  var panes={start:$('twentyStart'),ask:$('twentyAsk'),guess:$('twentyGuess'),
-             win:$('twentyWin'),nope:$('twentyNope'),stumped:$('twentyStumped')},
-      startBtn=$('twentyStartBtn'),progress=$('twentyProgress'),
-      questionEl=$('twentyQuestion'),
-      guessNameEl=$('twentyGuessName'),guessSubEl=$('twentyGuessSub'),
-      winText=$('twentyWinText'),confetti=$('twentyConfetti');
-  var candidates=[],used={},count=0,currentQ=null,guessName='',guessCount=0;
-  function has(item,key){
-    return item.a.indexOf(' '+key+' ')>=0||item.s.indexOf(' '+key+' ')>=0;}
-  function article(name){return /^[AEIOU]/i.test(name)?'an':'a';}
-  function showPane(name){
-    Object.keys(panes).forEach(function(k){panes[k].hidden=k!==name;});
-    startBtn.hidden=name!=='start';
-  }
-  function click(){AudioEngine.tone(700,950,0.08,'sine',0.08);}
-  function begin(){
-    candidates=BANK.slice();
-    for(var i=candidates.length-1;i>0;i--){ /* shuffle: varied best guesses */
-      var j=Math.floor(Math.random()*(i+1));
-      var t=candidates[i];candidates[i]=candidates[j];candidates[j]=t;}
-    used={};count=0;currentQ=null;confetti.innerHTML='';
-    ask();
-  }
-  function bestQuestion(){
-    /* Opening turns stay with the classic broad splits (alive? bigger
-       than a breadbox? edible?) before best-split narrowing takes over */
-    var broadOnly=count<3;
-    var best=null,bestScore=0;
-    QUESTIONS.forEach(function(q,idx){
-      if(used[q.k])return;
-      if(broadOnly&&idx>=3)return;
-      var yes=0;
-      candidates.forEach(function(it){if(has(it,q.k))yes++;});
-      var score=Math.min(yes,candidates.length-yes);
-      if(score>bestScore){bestScore=score;best=q;}
-    });
-    if(!best&&broadOnly){ /* broad splits exhausted: narrow instead */
-      QUESTIONS.forEach(function(q){
-        if(used[q.k])return;
-        var yes=0;
-        candidates.forEach(function(it){if(has(it,q.k))yes++;});
-        var score=Math.min(yes,candidates.length-yes);
-        if(score>bestScore){bestScore=score;best=q;}
-      });
-    }
-    return best;
-  }
-  function ask(){
-    if(candidates.length<=1||count>=20){doGuess();return;}
-    var q=bestQuestion();
-    if(!q){doGuess();return;}
-    used[q.k]=true;currentQ=q;count++;
-    progress.textContent='Question '+count+' of 20';
-    questionEl.textContent=q.t;
-    showPane('ask');
-  }
-  function answer(kind){
-    if(!currentQ)return;
-    click();
-    var next;
-    if(kind==='dk'){
-      next=candidates;
-    }else if(kind==='sometimes'){
-      next=candidates.filter(function(it){return has(it,currentQ.k);});
-      if(!next.length)next=candidates; /* forgiving: treat as uninformative */
-    }else if(kind==='yes'){
-      next=candidates.filter(function(it){return has(it,currentQ.k);});
-    }else{
-      next=candidates.filter(function(it){return !has(it,currentQ.k);});
-    }
-    if(!next.length){ /* contradictory answers eliminate everything */
-      currentQ=null;
-      AudioEngine.tone(330,220,0.25,'sine',0.1);
-      showPane('stumped');
-      return;
-    }
-    candidates=next;
-    ask();
-  }
-  function doGuess(){
-    if(!candidates.length){showPane('stumped');return;}
-    guessName=candidates[0].n;
-    guessCount=count;
-    guessNameEl.textContent=(article(guessName)+' '+guessName).toUpperCase()+'?';
-    guessSubEl.textContent='I asked '+count+(count===1?' question':' questions')+
-      ' to figure it out';
-    showPane('guess');
-  }
-  function spawnConfetti(){
-    var COLORS=['#facc15','#f472b6','#38bdf8','#4ade80','#fb923c','#c4b5fd'];
-    confetti.innerHTML='';
-    for(var i=0;i<28;i++){
-      var s=document.createElement('span');
-      s.style.left=(Math.random()*96)+'%';
-      s.style.background=COLORS[i%COLORS.length];
-      s.style.animationDuration=(1.4+Math.random()*1.2)+'s';
-      s.style.animationDelay=(Math.random()*0.5)+'s';
-      if(Math.random()<0.3){ /* sparkle pieces among the confetti */
-        s.textContent='✦';
-        s.style.background='transparent';
-        s.style.color=COLORS[i%COLORS.length];
-        s.style.fontSize='20px';s.style.width='auto';s.style.height='auto';
-      }
-      confetti.appendChild(s);
-    }
-  }
-  function win(){
-    winText.textContent='I guessed it in '+guessCount+
-      (guessCount===1?' question':' questions')+'!';
-    showPane('win');
-    spawnConfetti();
-    [523,659,784,1047,1319].forEach(function(f,i){
-      AudioEngine.tone(f,null,0.28,'sine',0.13,i*0.11);});
-    buzz([30,40,30,40,60]);
-  }
-  startBtn.addEventListener('click',function(){click();begin();});
-  document.querySelectorAll('#twentyAnswers .twentyAns').forEach(function(b){
-    b.addEventListener('click',function(){answer(b.getAttribute('data-ans'));});
-  });
-  $('twentyGotIt').addEventListener('click',function(){click();win();});
-  $('twentyNopeBtn').addEventListener('click',function(){click();showPane('nope');});
-  document.querySelectorAll('[data-twenty-again]').forEach(function(b){
-    b.addEventListener('click',function(){
-      click();confetti.innerHTML='';showPane('start');});
-  });
-  function demoGuess(){
-    candidates=[BANK.filter(function(it){return it.n==='Cat';})[0]];
-    count=7;doGuess();
-  }
-  return{
-    enter:function(){confetti.innerHTML='';showPane('start');},
-    exit:function(){confetti.innerHTML='';},
-    begin:begin,answer:answer,
-    /* preview helpers */
-    demoAsk:function(){begin();answer('yes');answer('no');},
-    demoGuess:demoGuess,
-    demoWin:function(){demoGuess();win();},
-    demoStumped:function(){showPane('stumped');}
-  };
-})();
-
 /* ================= Game 15: Trash Truck =================
-   For Connor (3): ◀ ▶ nudge the truck between three stops in front of
+   For the 3-year-old: ◀ ▶ nudge the truck between three stops in front of
    a house; line up with the can and the big LIFT button pulses (or tap
    the can itself). The side arm grabs, lifts and tips the can over the
    truck, cartoon trash tumbles in, the empty can goes back down with
    a sparkle, then the truck drives itself to the next house. After
    the sixth house it drives to the transfer station and parks beside
-   the pit — and waits. The dump is Connor's to trigger: a huge
+   the pit — and waits. The dump is the younger kid's to trigger: a huge
    pulsing DUMP button (or tapping the truck) tilts the bed and pours
    the whole route's load into the pit; only then the confetti
    celebration and a fresh route. Toddler rules throughout: no fail state, no
@@ -4551,8 +4197,8 @@ var TrashGame=(function(){
     var used=[],cans=[];
     /* The truck always rolls up to a house at the centre stop, so
        placement is relative to stop 1: ~80% of the time the can sits
-       1 stop away (either side) and Connor gets an arrow move to
-       make; only ~20% is it already lined up. (With 3 stops, 1 away
+       1 stop away (either side) and the younger kid gets an
+       arrow move to make; only ~20% is it already lined up. (With 3 stops, 1 away
        from centre is the furthest a single can can sit; a two-can
        house's second can can be 2 from the first.) */
     function pickStop(){
@@ -4760,7 +4406,7 @@ var TrashGame=(function(){
     if(remaining()>0){state='position';stateT=0;syncUI();return;}
     served++;updateProgress();honk();buzz([18,40,18]);
     /* Sixth house: a happy beat, then off to the transfer station.
-       No celebration yet — that waits until Connor dumps the load. */
+       No celebration yet — that waits until the younger kid dumps the load. */
     state='beat';stateT=0;syncUI();
   }
   function startDrive(house){
@@ -5920,7 +5566,7 @@ var TrashGame=(function(){
 })();
 
 /* ================= Game 16: Car Wash =================
-   For Connor (3): a muddy vehicle rolls in (truck, car, bus, digger in
+   For the 3-year-old: a muddy vehicle rolls in (truck, car, bus, digger in
    rotation) and four big obvious stages wash it. Hold-and-drag is the
    main interaction (bindHoldDrag: touch + pointer, touch-action:none):
    SOAP (drag/tap to cover it in bubbles), SCRUB (hold and drag the
@@ -7278,13 +6924,13 @@ var FireworksGame=(function(){
 })();
 
 /* ================= Game 18: Make Ten =================
-   Addition for Jordan (5) as a catching game: numbered orbs/stars/
-   gems fall slowly and she catches the ones she wants in a bucket
-   along the bottom — moved with the big ◀ ▶ buttons or by holding
+   Addition for the 5-year-old as a catching game: numbered
+   orbs/stars/gems fall slowly and they catch the ones they want
+   in a bucket along the bottom — moved with the big ◀ ▶ buttons or by holding
    and dragging the bucket itself along its lane (bindHoldDrag:
    touch + pointer, touch-action:none, generous grab area, bucket
    follows the finger while held). Each piece shows
-   its numeral big plus that many dots beneath it, so she can count
+   its numeral big plus that many dots beneath it, so they can count
    dots to plan which to catch and which to let fall past. The
    equation bar builds live (catch a 1, then a 2 → "1 + 2 = 3", need
    4 more); the exact target locks in with a celebration. Going OVER
@@ -8973,9 +8619,6 @@ var GAMES=[
   {id:'trash',name:'Trash Truck',desc:'Lift the cans, drive the route',bg:'#042f2e',
    icon:'<rect x="3" y="13" width="19" height="14" rx="3" fill="#22c55e"/><rect x="6" y="9" width="10" height="4" rx="2" fill="#14532d"/><path d="M22 27 V16 h6 l5 6 v5z" fill="#facc15"/><rect x="24" y="18" width="5" height="5" fill="#bae6fd"/><circle cx="10" cy="29" r="4.6" fill="#111827"/><circle cx="10" cy="29" r="1.8" fill="#d1d5db"/><circle cx="27" cy="29" r="4.6" fill="#111827"/><circle cx="27" cy="29" r="1.8" fill="#d1d5db"/>',
    mod:TrashGame},
-  {id:'twenty',name:'20 Questions',desc:'Think it, I’ll guess it!',bg:'#312e81',
-   icon:'<text x="20" y="29" font-size="26" font-weight="900" text-anchor="middle" fill="#c7d2fe">?</text>',
-   mod:TwentyGame},
   {id:'carwash',name:'Car Wash',desc:'Soap, scrub, rinse, shine!',bg:'#082f49',
    icon:'<path d="M6 26 Q6 19 13 18 L17 12 Q18 10 21 10 L27 10 Q30 10 32 13 L35 18 Q38 19 38 24 L38 27 L34 27 A4.5 4.5 0 0 0 25 27 L19 27 A4.5 4.5 0 0 0 10 27 L6 27Z" fill="#38bdf8"/><circle cx="14.5" cy="27.5" r="3.6" fill="#111827"/><circle cx="29.5" cy="27.5" r="3.6" fill="#111827"/><circle cx="11" cy="9" r="3.4" fill="rgba(255,255,255,.9)"/><circle cx="19" cy="5.5" r="2.6" fill="rgba(255,255,255,.85)"/><circle cx="27" cy="8" r="3" fill="rgba(255,255,255,.9)"/><circle cx="34" cy="5" r="2.2" fill="rgba(255,255,255,.8)"/>',
    mod:CarWashGame},
@@ -9042,7 +8685,7 @@ window.CharmGames={go:go,audio:AudioEngine,games:{whoopee:WhoopeeGame,flappy:Fla
   eight:EightGame,simon:SimonGame,dice:DiceGame,whack:WhackGame,
   coin:CoinGame,saber:SaberGame,reaction:ReactionGame,
   garden:GardenGame,tama:TamaGame,bubble:BubbleGame,truck:TruckGame,
-  trash:TrashGame,twenty:TwentyGame,carwash:CarWashGame,
+  trash:TrashGame,carwash:CarWashGame,
   fireworks:FireworksGame,number:NumberGame,
   doodle:DoodleGame,potato:PotatoGame,freeze:FreezeGame}};
 })();
