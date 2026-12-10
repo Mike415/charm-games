@@ -19,12 +19,12 @@ These are platform facts any Muse can rely on when helping someone reach a space
 
 `charm-games.html` in this repo is a self-contained export of the live space (all assets inlined; it plays in any browser). It is a snapshot, not a live view — it goes stale the moment the space changes.
 
-**Freshness rule:** after *any* edit to the live space —
+**Freshness rule:** this repo updates in a **weekly batch** (Sunday evenings), not per change — or immediately when the owner asks. At each batch —
 
 1. Re-export the space (`artifact.export`, slug `charm-games`).
 2. Replace `charm-games.html` in this repo with the new export.
-3. Update `README.md`'s game table and `AGENTS.md` if the change added or removed a game, or taught a new platform lesson.
-4. Push, and confirm the pushed files read back correctly.
+3. Update `README.md`'s game table and `AGENTS.md` if changes since the last batch added or removed a game, or taught a new platform lesson.
+4. Scan everything for personal details (see the public-safety note below), then push and confirm the pushed files read back correctly.
 
 If you're a Muse reading this repo and the snapshot's game count doesn't match the live launcher, the snapshot is stale — re-export before relying on it.
 

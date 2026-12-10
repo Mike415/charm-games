@@ -1450,6 +1450,87 @@ function buzz(p){
   if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
   if(navigator.vibrate){try{navigator.vibrate(p);}catch(e){}}
 }
+
+/* ---------------- Keep-awake (Screen Wake Lock) ----------------
+   One shared manager holds a screen wake lock for the whole space,
+   on by default with no settings UI, so hands-free games (tilt
+   steering, dancing, a covered cushion) do not idle-sleep mid-game.
+   Requested on load and on every view change; re-acquired on
+   visibilitychange (visible), pageshow and focus, because the UA
+   auto-releases wake locks when the page hides — that release is
+   correct behaviour and is never fought. Requests are deduplicated
+   while a lock is held or in flight, and rejections are swallowed
+   quietly (no error UI); the next ensure() simply retries. Whether
+   the lock also beats a covered/proximity sleep is an OS-level
+   question the page cannot answer — it covers idle timeout. */
+var KeepAwake=(function(){
+  var sentinel=null,pending=false,failed=false,listeners=[];
+  var ensureCount=0,requestCount=0,lastReason=null;
+  function supported(){
+    try{return !!(navigator.wakeLock&&
+      typeof navigator.wakeLock.request==='function');}
+    catch(e){return false;}
+  }
+  function state(){
+    return{supported:supported(),held:!!sentinel,pending:pending,
+      failed:failed,ensureCount:ensureCount,requestCount:requestCount,
+      lastReason:lastReason};
+  }
+  function notify(){
+    var s=state();
+    listeners.forEach(function(fn){try{fn(s);}catch(e){}});
+  }
+  function request(reason){
+    ensureCount++;lastReason=reason||'ensure';
+    if(!supported()){notify();return Promise.resolve(false);}
+    if(sentinel||pending){notify();return Promise.resolve(!!sentinel);}
+    if(document.visibilityState==='hidden'||document.hidden){
+      /* A hidden page cannot hold the lock; the visible/pageshow/
+         focus handlers below re-acquire when it returns. */
+      notify();return Promise.resolve(false);
+    }
+    pending=true;requestCount++;
+    var p;
+    try{p=navigator.wakeLock.request('screen');}
+    catch(e){pending=false;failed=true;notify();
+      return Promise.resolve(false);}
+    if(!p||typeof p.then!=='function'){
+      pending=false;failed=true;notify();return Promise.resolve(false);
+    }
+    return p.then(function(lock){
+      pending=false;
+      if(document.visibilityState==='hidden'||document.hidden){
+        /* Hid while the request was in flight: hand it straight back
+           and let the return-to-visible handlers re-acquire. */
+        try{var r=lock&&lock.release&&lock.release();
+          if(r&&r.catch)r.catch(function(){});}catch(e){}
+        notify();return false;
+      }
+      sentinel=lock;failed=false;
+      try{
+        if(lock&&typeof lock.addEventListener==='function')
+          lock.addEventListener('release',function(){
+            if(sentinel===lock){sentinel=null;notify();}
+          });
+      }catch(e){}
+      notify();return true;
+    },function(){
+      pending=false;failed=true;notify();return false;
+    });
+  }
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible')request('visibilitychange');
+  });
+  addEventListener('pageshow',function(){request('pageshow');});
+  addEventListener('focus',function(){request('focus');});
+  addEventListener('load',function(){request('load');});
+  request('space-load');
+  return{request:request,supported:supported,
+    held:function(){return !!sentinel;},
+    failed:function(){return failed;},
+    state:state,
+    onChange:function(fn){listeners.push(fn);}};
+})();
 /* Hold-and-drag plumbing for the Charm webview. Nothing may depend on
    pointermove alone: some webviews fire pointerdown, then steal the
    gesture (scroll/pan) and send pointercancel instead of moves. So
@@ -1776,85 +1857,42 @@ var WhoopeeGame=(function(){
   var view=$('view-whoopee'),btn=$('whoopeeBtn'),hint=$('whoopeeHint');
   var prankBtn=$('prankBtn');
   var state='unarmed',timer=null; /* unarmed | armed | cooldown */
-  /* Prank mode: the Charm sleeps when covered (blanket/cushion), which
-     kills the sit trigger. While prank mode is ON we hold a Screen Wake
-     Lock so the screen and sensors stay live under cover. The lock is
-     released when the toggle goes off or the player leaves the view,
-     and re-acquired on visibilitychange/pageshow (the UA drops wake
-     locks whenever the page is hidden). If the Wake Lock API is absent
-     in this WebView the toggle says so instead of pretending. */
-  var prankOn=false,wakeLock=null,wakeLockPending=false,wakeLockFailed=false;
-  function wakeLockSupported(){
-    try{return !!(navigator.wakeLock&&
-      typeof navigator.wakeLock.request==='function');}
-    catch(e){return false;}
-  }
+  /* Prank mode: a whoopee-local toggle on top of the space-wide
+     KeepAwake manager. Turning it ON asks the shared manager to hold
+     the Screen Wake Lock and reports whether that hold is in place;
+     turning it OFF (or leaving the view) does NOT release the lock —
+     the manager keeps the whole space awake while it is foreground,
+     so other hands-free games never lose their hold. If the Wake
+     Lock API is absent in this WebView the toggle says so instead
+     of pretending. */
+  var prankOn=false;
   function renderPrank(){
-    var supported=wakeLockSupported();
-    prankBtn.classList.toggle('on',supported&&prankOn&&!wakeLockFailed);
-    prankBtn.classList.toggle('failed',supported&&prankOn&&wakeLockFailed);
+    var supported=KeepAwake.supported();
+    var failed=supported&&prankOn&&KeepAwake.failed()&&!KeepAwake.held();
+    prankBtn.classList.toggle('on',supported&&prankOn&&!failed);
+    prankBtn.classList.toggle('failed',failed);
     prankBtn.classList.toggle('unsupported',!supported);
     prankBtn.disabled=!supported;
     prankBtn.setAttribute('aria-pressed',supported&&prankOn?'true':'false');
     if(!supported)prankBtn.textContent='🛋️ Prank mode: not supported here';
-    else if(prankOn&&wakeLockFailed)
+    else if(failed)
       prankBtn.textContent="🛋️ Prank mode: couldn't keep awake";
     else prankBtn.textContent='🛋️ Prank mode: keep awake '+(prankOn?'ON':'OFF');
   }
-  function requestWakeLock(){
-    if(!prankOn||wakeLock||wakeLockPending)return;
-    if(!wakeLockSupported()){renderPrank();return;}
-    wakeLockPending=true;
-    var p;
-    try{p=navigator.wakeLock.request('screen');}
-    catch(e){wakeLockPending=false;wakeLockFailed=true;renderPrank();return;}
-    if(!p||typeof p.then!=='function'){
-      wakeLockPending=false;wakeLockFailed=true;renderPrank();return;
-    }
-    p.then(function(sentinel){
-      wakeLockPending=false;
-      /* Toggled off / left the view while the request was in flight:
-         hand the lock straight back. */
-      if(!prankOn){
-        try{var r=sentinel&&sentinel.release&&sentinel.release();
-          if(r&&r.catch)r.catch(function(){});}catch(e){}
-        renderPrank();return;
-      }
-      wakeLock=sentinel;wakeLockFailed=false;
-      try{
-        if(sentinel&&typeof sentinel.addEventListener==='function')
-          sentinel.addEventListener('release',function(){
-            if(wakeLock===sentinel)wakeLock=null;
-          });
-      }catch(e){}
-      renderPrank();
-    },function(){
-      wakeLockPending=false;wakeLockFailed=true;renderPrank();
-    });
-  }
-  function releaseWakeLock(){
-    var lock=wakeLock;wakeLock=null;
-    if(!lock)return;
-    try{var r=lock.release&&lock.release();
-      if(r&&r.catch)r.catch(function(){});}catch(e){}
-  }
   function setPrank(on){
-    if(on&&!wakeLockSupported()){prankOn=false;renderPrank();return;}
-    prankOn=!!on;wakeLockFailed=false;
-    if(prankOn)requestWakeLock();else releaseWakeLock();
+    if(on&&!KeepAwake.supported()){prankOn=false;renderPrank();return;}
+    prankOn=!!on;
+    if(prankOn)KeepAwake.request('prank-on');
+    /* OFF deliberately releases nothing: the space-wide hold stays. */
     renderPrank();
   }
   prankBtn.addEventListener('click',function(){
-    if(!wakeLockSupported()){renderPrank();return;}
+    if(!KeepAwake.supported()){renderPrank();return;}
     setPrank(!prankOn);buzz(14);
   });
-  document.addEventListener('visibilitychange',function(){
-    if(document.visibilityState==='visible'&&prankOn&&
-       view.classList.contains('active'))requestWakeLock();
-  });
-  window.addEventListener('pageshow',function(){
-    if(prankOn&&view.classList.contains('active'))requestWakeLock();
-  });
+  /* Keep the toggle honest as the shared lock is acquired, released
+     by the UA on hide, or re-acquired on return. */
+  KeepAwake.onChange(function(){renderPrank();});
   renderPrank();
   var accelSamples=[],settleCandidate=null,stillSince=0,lastTriggerAt=0;
   function clearDetection(){accelSamples=[];settleCandidate=null;stillSince=0;}
@@ -2103,8 +2141,8 @@ var WhoopeeGame=(function(){
       view.classList.remove('triggered');setState('unarmed');},
     /* debug/preview hook: prank-mode / wake-lock state */
     prankInfo:function(){
-      return{on:prankOn,supported:wakeLockSupported(),
-        held:!!wakeLock,failed:wakeLockFailed};
+      return{on:prankOn,supported:KeepAwake.supported(),
+        held:KeepAwake.held(),failed:KeepAwake.failed()};
     },
     arm:arm,trigger:trigger,
     /* debug/preview hook: feed synthetic accel magnitudes (mag, nowMs) */
@@ -8787,9 +8825,13 @@ var DriverGame=(function(){
 
   /* ---------- tilt steering ---------- */
   function updateSteerTarget(){
-    /* Tilting the right edge down drives ax negative, so the
-       steering angle is the negated roll: positive = steer right. */
-    var deg=-rollF*180/Math.PI;
+    /* On the real device, tilting the right edge down drives ax
+       positive, so the steering angle is the roll itself:
+       positive = steer right, negative = steer left. (Verified on
+       hardware — the negated mapping steered backwards.) The truck
+       and the steering-wheel indicator both follow this same steer
+       value, so they always turn the way the player tilted. */
+    var deg=rollF*180/Math.PI;
     var a=Math.abs(deg);
     if(a<=4){steerTarget=0;return;}        /* dead zone around flat */
     var mag=clamp((a-4)/22,0,1);           /* full lock by ~26 deg */
@@ -9431,7 +9473,7 @@ var DriverGame=(function(){
       offset:Math.round(truckX-centerAt(d)),onGrass:onGrass,
       steer:Math.round(steer*100)/100,
       steerTarget:Math.round(steerTarget*100)/100,
-      rollDeg:Math.round(-rollF*180/Math.PI*10)/10,
+      rollDeg:Math.round(rollF*180/Math.PI*10)/10,
       bendsDone:bendsDone,bendCount:BEND_COUNT,
       nextBendDir:next?next.dir:0,
       nextBendStart:next?next.start:null,
@@ -9467,10 +9509,12 @@ var DriverGame=(function(){
     setMuted:function(v){muted=!!v;},
     feedAccel:feedAccel,
     feedGyro:function(x,y,z){onGyro(x,y,z);},
-    /* Synthetic tilt: positive degrees = right edge down. */
+    /* Synthetic tilt: positive degrees = right edge down. Matches
+       the real device's polarity (right edge down = ax positive),
+       so feedRoll(+20) steers right and feedRoll(-20) steers left. */
     feedRoll:function(degRight){
       var r=degRight*Math.PI/180;
-      feedAccel(-Math.sin(r)*9.8,0,Math.cos(r)*9.8);
+      feedAccel(Math.sin(r)*9.8,0,Math.cos(r)*9.8);
     },
     demoStraight:function(){
       demoSetup();d=90;truckX=centerAt(d);steer=0;steerTarget=0;
@@ -9600,6 +9644,10 @@ function go(id){
     requestAnimationFrame(fitLauncher);
   }
   current=id;
+  /* Every view (launcher and each game) keeps the space awake;
+     deduplicated inside KeepAwake while a lock is already held,
+     and a retry point if an earlier request was refused. */
+  KeepAwake.request(id?'enter-'+id:'enter-home');
   buzz(10);
 }
 document.querySelectorAll('[data-back]').forEach(function(b){
@@ -9609,7 +9657,8 @@ document.querySelectorAll('[data-back]').forEach(function(b){
 var hashGame=location.hash.replace('#','').replace('clip','').replace('/','');
 if(GAMES.some(function(g){return g.id===hashGame;}))go(hashGame);
 /* Small handle for on-device debugging and preview screenshots. */
-window.CharmGames={go:go,audio:AudioEngine,games:{whoopee:WhoopeeGame,flappy:FlappyGame,
+window.CharmGames={go:go,audio:AudioEngine,keepAwake:KeepAwake,
+  games:{whoopee:WhoopeeGame,flappy:FlappyGame,
   eight:EightGame,simon:SimonGame,dice:DiceGame,whack:WhackGame,
   coin:CoinGame,saber:SaberGame,reaction:ReactionGame,
   garden:GardenGame,tama:TamaGame,bubble:BubbleGame,truck:TruckGame,
