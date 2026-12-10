@@ -4,17 +4,16 @@
 
 - **Name:** Charm Games
 - **Slug:** `charm-games`
-- **Kind:** Muse Space (static web artifact), 21 games behind one launcher.
-- **Where the work lives:** the "Games" side chat in Muse owns this space's builds and edits.
+- **Kind:** Muse Space (static web artifact), 20 games behind one launcher.
+- **Maintained from:** its owner's Muse chat — all builds and edits to the space happen there, and whoever edits it owns refreshing this repo (below).
 
-## Opening it on the Charm
+## Opening a space like this on the Charm
 
-Voice-opening does not work: asking Muse on the Charm to open the space neither opens it nor adds it to the tray rail. What works:
+These are platform facts any Muse can rely on when helping someone reach a space on the Charm:
 
-1. Ask Muse (in chat) for the Charm Games link/card.
-2. The card appears in the Charm's dropdown — tap it, and the space opens.
-
-A sidebar pin does **not** surface in the Charm tray, so the card/link route is the reliable one.
+- Voice-opening does **not** work: asking Muse on the Charm to open a space neither opens it nor adds it to the tray rail.
+- What works: ask Muse (in chat) for the space's **link/card**. The card appears in the Charm's dropdown — tap it, and the space opens.
+- A sidebar pin does **not** surface in the Charm tray rail, so the card/link route is the reliable one.
 
 ## This repo's snapshot — keep it fresh
 
@@ -24,7 +23,9 @@ A sidebar pin does **not** surface in the Charm tray, so the card/link route is 
 
 1. Re-export the space (`artifact.export`, slug `charm-games`).
 2. Replace `charm-games.html` in this repo with the new export.
-3. Update `README.md`'s game table and `AGENTS.md` if the change added a game or taught a new platform lesson.
+3. Update `README.md`'s game table and `AGENTS.md` if the change added or removed a game, or taught a new platform lesson.
 4. Push, and confirm the pushed files read back correctly.
 
-Whoever edits the space owns the refresh. If you're reading this repo and the snapshot's game count doesn't match the live launcher, the snapshot is stale — re-export before relying on it.
+If you're a Muse reading this repo and the snapshot's game count doesn't match the live launcher, the snapshot is stale — re-export before relying on it.
+
+**Keeping a repo like this public-safe:** the docs and the snapshot are written generically on purpose — no people's names, no contact details, no household specifics. If you adopt this pattern for your own space, keep it that way: platform lessons and design guidance travel well; personal details don't belong in a public repo. (Watch out for source-code comments in the space itself — they ride along inside the snapshot export.)

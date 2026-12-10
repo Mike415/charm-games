@@ -1,6 +1,6 @@
 # Charm Games
 
-A games launcher for the **Muse Charm** — one space holding 20 small games for two kids (ages 3 and 5), built to the Charm's 480×480 round-cornered screen, its sensors, and its quirks.
+A games launcher for the **Muse Charm** — one space holding 20 small games for young kids, built to the Charm's 480×480 round-cornered screen, its sensors, and its quirks.
 
 The live space is a Muse Space (slug `charm-games`). This repo holds:
 
