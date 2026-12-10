@@ -174,4 +174,4 @@ Notes on the skeleton: production sensor code should use the Generic Sensor API 
 
 - [AGENTS.md](AGENTS.md) — every platform rule and pattern in full (display geometry, tilt math, clash/shake thresholds, verification standard).
 - [ACCESS.md](ACCESS.md) — how the live space is opened on the Charm (card/link tap; asking the assistant to open it doesn't), and how this repo stays in sync with the live space.
-- [`charm-games.html`](charm-games.html) — the complete working example: all 20 games, one file.
+- [`charm-games.html`](charm-games.html) — the complete working example: all 21 games, one file.

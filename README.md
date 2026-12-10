@@ -1,11 +1,11 @@
 # Charm Games
 
-A games launcher for the **Muse Charm** — one space holding 20 small games for young kids, built to the Charm's 480×480 round-cornered screen, its sensors, and its quirks.
+A games launcher for the **Muse Charm** — one space holding 21 small games for young kids, built to the Charm's 480×480 round-cornered screen, its sensors, and its quirks.
 
 The live space is a Muse Space (slug `charm-games`). This repo holds:
 
 - **`GETTING-STARTED.md`** — **start here if you want to build something similar.** A step-by-step path from an empty space to a working launcher, a copy-paste starter skeleton, and the pitfalls table that will save you the debugging we already did.
-- **`charm-games.html`** — a self-contained snapshot export of the live space. Open it in any browser to play all 20 games (sensor games need a device with motion sensors; everything else works with mouse/touch). Kept fresh: re-exported and pushed whenever the live space changes — see [ACCESS.md](ACCESS.md).
+- **`charm-games.html`** — a self-contained snapshot export of the live space. Open it in any browser to play all 21 games (sensor games need a device with motion sensors; everything else works with mouse/touch). Kept fresh: re-exported and pushed whenever the live space changes — see [ACCESS.md](ACCESS.md).
 - **`AGENTS.md`** — the full reference: every Charm platform rule, the sensor/audio/touch patterns that actually work on the hardware, and the kid-game design principles behind these games.
 - **`ACCESS.md`** — how the live space is reached on the Charm, and the freshness procedure for this repo.
 
@@ -33,6 +33,7 @@ The live space is a Muse Space (slug `charm-games`). This repo holds:
 | 18 | Doodle Pad | both | Chunky bright finger drawing; shake to clear, Etch A Sketch-style |
 | 19 | Hot Potato | family | Pass the Charm while the music plays; it pops on a random hidden timer |
 | 20 | Freeze Dance | family | Dance while the music plays; freeze when it stops — the motion sensor judges both |
+| 21 | Little Driver | 3-year-old | A puttering truck drives itself; the player steers by tilting the Charm through signposted bends — miss one and it's a funny grass rumble, never a fail; honk at roadside animals, arrive at a beach picnic |
 
 ## Building a similar space
 
