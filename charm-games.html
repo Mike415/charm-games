@@ -8374,7 +8374,7 @@ var PotatoGame=(function(){
    players can see what counts.
    FREEZE judging: deviation above 2.0 m/s^2, vector change above
    1.6 m/s^2 over ~180ms, or gyro above 0.85 rad/s, for a cumulative
-   180ms inside the window after a 400ms stop-your-body grace.
+   180ms inside the window after a 650ms stop-your-body grace.
    Tremor stays well under all three; small real movement counts.
    DANCE judging: standing still loses too, but fairly. Gentle sway
    clears the dance thresholds (deviation 0.65, vector change 1.15
@@ -8392,7 +8392,7 @@ var FreezeGame=(function(){
   var FREEZE_VEC_THRESHOLD=1.6; /* freeze: accel-vector change, ~180ms lag */
   var FREEZE_GYRO_THRESHOLD=0.85; /* freeze: gyro rad/s */
   var SUSTAIN_MS=180;       /* freeze: cumulative time moving */
-  var GRACE_MS=400;         /* freeze: stop-your-body beat at start */
+  var GRACE_MS=650;         /* freeze: stop-your-body beat at start */
   var JUDGE_MS=2500;
   var DANCE_MOVE_THRESHOLD=0.65; /* dance: deviation that counts as moving */
   var DANCE_VEC_THRESHOLD=1.15;  /* dance: accel-vector change, ~350ms lag */
