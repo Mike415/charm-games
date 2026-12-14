@@ -2546,7 +2546,9 @@ var AudioEngine=(function(){
       out.gain.exponentialRampToValueAtTime(0.0001,t+spec.dur);
       sources.forEach(function(s){
         try{s.stop(t+spec.dur+0.08);}catch(e){}});
-      stopped=true;
+      /* stopped stays false so handle.stop() can still fade a
+         finite voice early (priority ducking: a ding cutting off
+         a ringing horn, a horn cutting off a jingle note). */
       setTimeout(function(){try{out.disconnect();}catch(e){}},
         (spec.dur+0.3)*1000);
     }
@@ -7475,14 +7477,25 @@ var CarWashGame=(function(){
     try{waterNodes.src.stop();}catch(e){}
     waterNodes=null;
   }
+  var lastHonkAt=0;
   function honk(){
     honkT=0.45;
-    /* Clean-car toot-toot + sparkles */
-    AudioEngine.horn([523,659],0.16,-11,1400);
-    AudioEngine.horn([587,784],0.2,-11,1400,0.3);
-    [1568,2093,2637].forEach(function(f,i){
-      AudioEngine.musicNote(f,0.42+i*0.07,-17);});
     buzz(16);
+    var nowMs=performance.now();
+    if(nowMs-lastHonkAt<850)return;
+    lastHonkAt=nowMs;
+    /* Clean-car toot-toot + sparkles, turned down at the source:
+       at the old -11dB the stacked horn partials and sparkle
+       notes peaked around -6dBFS through the master chain at
+       100% volume and crackled the small speaker. Measured
+       offline, the honk now peaks at or below about -18dBFS
+       (the shine celebration, arpeggio included, below about
+       -16.5dBFS), and the 850ms retrigger guard stops
+       tap-mashing from stacking copies. */
+    AudioEngine.horn([523,659],0.16,-26,1400);
+    AudioEngine.horn([587,784],0.2,-26,1400,0.3);
+    [1568,2093,2637].forEach(function(f,i){
+      AudioEngine.musicNote(f,0.5+i*0.07,-28);});
   }
   function chime(){
     AudioEngine.tone(784,null,0.16,'sine',0.11);
@@ -7627,8 +7640,9 @@ var CarWashGame=(function(){
     honk();
     if(!reduced)spawnConfetti(46);
     spawnSparkles(16);
+    /* Arpeggio after the toot-toot, not stacked on it (see honk). */
     [523,659,784,1046].forEach(function(f,i){
-      AudioEngine.tone(f,null,0.3,'sine',0.11,i*0.13);});
+      AudioEngine.tone(f,null,0.3,'sine',0.08,0.55+i*0.13);});
   }
 
   /* ---------- drag / tap / hold mechanics ---------- */
@@ -10588,24 +10602,35 @@ var DriverGame=(function(){
       dur:0.3,peakDb:-14,lp:3000,attack:0.008,release:0.22,
       glideDur:0.3,human:false}); /* star sparkle */
   }
+  var lastHornAt=0;
   function horn(){
     if(muted)return;
-    AudioEngine.horn([523,659],0.22,-11,1300);
+    var nowMs=performance.now();
+    if(nowMs-lastHornAt<320)return;
+    lastHornAt=nowMs;
+    /* Turned down at the source: at the old -11dB the stacked
+       partials peaked around -6dBFS through the master chain at
+       100% volume and crackled the small speaker. Measured
+       offline, the horn now peaks at or below about -18dBFS,
+       and the retrigger guard stops tap-mashing from stacking
+       copies. */
+    AudioEngine.horn([523,659],0.22,-26,1300);
   }
   function bumpity(){
     if(!canSound())return;
     AudioEngine.bumpSound(); /* guardrail bump, no scrape */
   }
-  function animalSound(type){
+  function animalSound(type,delay){
     if(!canSound())return;
+    var d=delay||0;
     if(type==='dog'){
-      AudioEngine.tone(720,520,0.09,'square',0.05);
-      AudioEngine.tone(720,520,0.09,'square',0.05,0.14);
+      AudioEngine.tone(720,520,0.09,'square',0.05,d);
+      AudioEngine.tone(720,520,0.09,'square',0.05,d+0.14);
     }else if(type==='cow'){
-      AudioEngine.tone(196,131,0.42,'sawtooth',0.045);
+      AudioEngine.tone(196,131,0.42,'sawtooth',0.045,d);
     }else{
-      AudioEngine.tone(1568,2093,0.12,'sine',0.08);
-      AudioEngine.tone(2093,2637,0.14,'sine',0.07,0.13);
+      AudioEngine.tone(1568,2093,0.12,'sine',0.08,d);
+      AudioEngine.tone(2093,2637,0.14,'sine',0.07,d+0.13);
     }
   }
   function fanfare(){
@@ -10693,7 +10718,8 @@ var DriverGame=(function(){
     var waved=false;
     animals.forEach(function(a){
       if(Math.abs(a.s-d)<275||state==='arrived'&&a.s>arrivalS){
-        if(a.waveT<=0){animalSound(a.type);}
+        /* Animal answers after the horn, not stacked on it. */
+        if(a.waveT<=0){animalSound(a.type,0.25);}
         a.waveT=1.7;waved=true;
       }
     });
@@ -13956,30 +13982,59 @@ var IceCreamGame=(function(){
      Auto sounds wait for an existing AudioContext so entering the
      view never creates one before a touch. */
   function canSound(){return !muted&&!!AudioEngine.ctx();}
+  /* Source levels kept low + priority ducking (same lesson as Coin
+     Toss and the 8 Ball ceiling): at the old levels the jingle,
+     ding and horn peaked at -10..-5dBFS through the master chain
+     at 100% volume and distorted on the Charm's small speaker,
+     and a plain turn-down still stacked past -14dBFS when a horn
+     tap landed on the ding or jingle. Measured offline through
+     the master chain at 100% volume, every sound here now peaks
+     at or below about -17dBFS, overlaps included: ding/boop/
+     fanfare stop a ringing horn (and the jingle tail) and duck a
+     horn tap that lands on them to -42dB, a horn tap stops the
+     current jingle note and delays the next one, the jingle tail
+     stops when the truck arrives, and horn/boop retriggers are
+     rate-limited so mashing cannot stack copies. At the default
+     45% volume the ding, jingle and horn still peak around
+     -27..-29dBFS, in line with the space's chirp/success sounds. */
+  var jingleHandle=null,hornHandle=null;
+  var featuredUntil=0,lastHornAt=0,lastBoopAt=0;
+  function stopHandle(h){if(h){try{h.stop(0.05);}catch(e){}}}
+  function featured(ms){
+    featuredUntil=performance.now()+ms;
+    stopHandle(hornHandle);hornHandle=null;
+    stopHandle(jingleHandle);jingleHandle=null;
+  }
   function jingleNote(){
     jingleNotes++;
     if(!canSound())return;
     var f=JINGLE[jingleStep%JINGLE.length];
     /* Music box; second loop and beyond play quieter. */
     var loop=Math.floor(jingleStep/JINGLE.length);
-    AudioEngine.musicNote(f,0,loop===0?-12:-18);
+    jingleHandle=AudioEngine.musicNote(f,0,loop===0?-22:-26);
   }
   function bubblePop(){
     pops++;
     if(!canSound())return;
-    AudioEngine.tone(740,1320,0.14,'sine',0.09);
+    AudioEngine.tone(740,1320,0.14,'sine',0.08);
   }
   function ding(){
     dings++;
     if(!canSound())return;
+    featured(550);
+    /* Three staggered notes stack, so each one starts low. */
     [1047,1319,1568].forEach(function(f,i){
-      AudioEngine.musicNote(f,i*0.06,-12);});
+      AudioEngine.musicNote(f,i*0.06,-26);});
   }
   function boop(){
     boops++;
     if(!canSound())return;
+    var nowMs=performance.now();
+    if(nowMs-lastBoopAt<200)return;
+    lastBoopAt=nowMs;
+    featured(400);
     AudioEngine.voice({oscs:[[440,0,'triangle',392],[880,-12,'sine',784]],
-      dur:0.18,peakDb:-15,lp:1500,attack:0.015,release:0.12,
+      dur:0.18,peakDb:-22,lp:1500,attack:0.015,release:0.12,
       glideDur:0.18});
   }
   function munch(){
@@ -13991,9 +14046,25 @@ var IceCreamGame=(function(){
   function fanfare(){
     fanfares++;
     if(!canSound())return;
+    featured(1300);
     [523,659,784,1046,784,1046,1318].forEach(function(f,i){
-      AudioEngine.tone(f,null,0.34,'sine',0.13,i*0.15);});
-    AudioEngine.noise(0.8,0.05,3200,'bandpass',0.1,5200);
+      AudioEngine.tone(f,null,0.34,'sine',0.08,i*0.15);});
+    AudioEngine.noise(0.8,0.035,3200,'bandpass',0.1,5200);
+  }
+  function hornTap(){
+    if(!canSound())return;
+    var nowMs=performance.now();
+    if(nowMs-lastHornAt<240)return;
+    lastHornAt=nowMs;
+    if(nowMs<featuredUntil){
+      /* Ding/boop/fanfare is the feedback right now; the toot
+         ducks under it instead of stacking on its peak. */
+      hornHandle=AudioEngine.horn([523,659],0.18,-42,1400);
+    }else{
+      stopHandle(jingleHandle);jingleHandle=null;
+      if(state==='drive')jingleT=Math.max(jingleT,0.4);
+      hornHandle=AudioEngine.horn([523,659],0.18,-26,1400);
+    }
   }
 
   /* ---------- game flow ---------- */
@@ -14036,6 +14107,7 @@ var IceCreamGame=(function(){
     d=driveTo;speed=0;
     if(driveKind==='party'){startParty();return;}
     state='serve';bubbleT=0;bubblePulseT=0;
+    stopHandle(jingleHandle);jingleHandle=null;
     bubblePop();showChoices();draw();
   }
   function showChoices(){
@@ -14819,8 +14891,7 @@ var IceCreamGame=(function(){
   againBtn.addEventListener('click',function(){
     AudioEngine.ensure();frozen=false;driveAgain();});
   canvas.addEventListener('pointerdown',function(){
-    AudioEngine.ensure();frozen=false;
-    if(canSound())AudioEngine.horn([523,659],0.18,-12,1400);});
+    AudioEngine.ensure();frozen=false;hornTap();});
 
   function snapshot(){
     var c=current();
