@@ -4,7 +4,7 @@
 
 - **Name:** Charm Games
 - **Slug:** `charm-games`
-- **Kind:** Muse Space (static web artifact), 20 games behind one launcher.
+- **Kind:** Muse Space (static web artifact), 30 games behind one launcher.
 - **Maintained from:** its owner's Muse chat — all builds and edits to the space happen there, and whoever edits it owns refreshing this repo (below).
 
 ## Opening a space like this on the Charm

@@ -1,11 +1,11 @@
 # Charm Games
 
-A games launcher for the **Muse Charm** — one space holding 21 small games for young kids, built to the Charm's 480×480 round-cornered screen, its sensors, and its quirks.
+A games launcher for the **Muse Charm** — one space holding 30 small games for young kids, built to the Charm's 480×480 round-cornered screen, its sensors, and its quirks.
 
 The live space is a Muse Space (slug `charm-games`). This repo holds:
 
 - **`GETTING-STARTED.md`** — **start here if you want to build something similar.** A step-by-step path from an empty space to a working launcher, a copy-paste starter skeleton, and the pitfalls table that will save you the debugging we already did.
-- **`charm-games.html`** — a self-contained snapshot export of the live space. Open it in any browser to play all 21 games (sensor games need a device with motion sensors; everything else works with mouse/touch). Kept fresh: re-exported and pushed whenever the live space changes — see [ACCESS.md](ACCESS.md).
+- **`charm-games.html`** — a self-contained snapshot export of the live space. Open it in any browser to play all 30 games (sensor games need a device with motion sensors; everything else works with mouse/touch). Kept fresh: re-exported and pushed whenever the live space changes — see [ACCESS.md](ACCESS.md).
 - **`AGENTS.md`** — the full reference: every Charm platform rule, the sensor/audio/touch patterns that actually work on the hardware, and the kid-game design principles behind these games.
 - **`ACCESS.md`** — how the live space is reached on the Charm, and the freshness procedure for this repo.
 
@@ -23,7 +23,7 @@ The live space is a Muse Space (slug `charm-games`). This repo holds:
 | 8 | Lightsaber | both | Tap the saber to ignite; synthesized hum, swing whooshes, and clash bursts from the gyro |
 | 9 | Reaction Timer | 5-year-old | Wait for green, tap fast |
 | 10 | Little Garden | 5-year-old | Plant, water, grow, harvest — no fail state |
-| 11 | Tamagotchi | both | A pocket pet (Lotto) with feed/play/clean/sleep; session-only state |
+| 11 | Tamagotchi | both | A pocket pet with feed/play/clean/sleep and a hat shop; in the live space it shares state with the standalone Tamagotchi space |
 | 12 | Bubble Pop | both | Tap the bubbles |
 | 13 | Monster Truck Bounce | 3-year-old | Hold to drive, release to slow; jumps, ramps, and crushable cars/crates/barrels |
 | 14 | Trash Truck | 3-year-old | Drive stop to stop, line up, LIFT the can; after 6 houses, a player-triggered dump finale at the transfer station |
@@ -34,6 +34,15 @@ The live space is a Muse Space (slug `charm-games`). This repo holds:
 | 19 | Hot Potato | family | Pass the Charm while the music plays; it pops on a random hidden timer |
 | 20 | Freeze Dance | family | Dance while the music plays; freeze when it stops — the motion sensor judges both |
 | 21 | Little Driver | 3-year-old | A puttering truck drives itself; the player steers by tilting the Charm through signposted bends — miss one and it's a funny grass rumble, never a fail; honk at roadside animals, arrive at a beach picnic |
+| 22 | Fire Truck Rescue | 3-year-old | The truck drives itself to houses with friendly flames; hold the giant SPRAY button to sizzle them out (they pause, never regrow), mash the WEE-WOO siren, rescue the roof cat down the ladder |
+| 23 | Train Driver | 3-year-old | Giant GO/STOP button and a mashable WHISTLE; stop in the glowing zone at each station to board waving animals — blow past and they just wave; picnic party at the end of the line |
+| 24 | Little Pilot | 3-year-old | Tilt-steer a propeller plane through rainbow rings and poofy clouds (same steering as Little Driver); giant LOOP-DE-LOOP button; sunset landing on a star-lined runway |
+| 25 | Ice Cream Truck | 3-year-old | The truck jingles itself to each customer, who shows a thought bubble with the treat they want — tap the matching picture to serve them (2 choices, then 3); wrong taps just wiggle |
+| 26 | Frog Pad Hop | 3-year-old | Tap a lily pad to hop the frog to it; tapping water just splashes and resets to the takeoff pad, and random flies appear for a tongue grab |
+| 27 | Digger Bucket | 3-year-old | A dig hole that fills the screen top to bottom — scoop through layered dirt and uncover treasures in the bottom band |
+| 28 | Blastoff Rocket | 3-year-old | Hold to charge, release to launch straight up through clouds, the Moon, and stars; tilt left/right to steer through four golden rings and land upright on the planet — no fail, missing a ring just means no chime |
+| 29 | Spider Swing | 3-year-old | A spider hero auto-swings on webs across a sunset city; tap to let go and arc through the air, tap again to shoot a new web early, and a web catches him automatically if he waits too long — stars to collect, rooftop kittens to rescue, no fail |
+| 30 | Race Car | 5-year-old | Top-to-bottom scrolling road; tilt left/right to steer through S-curves and stay on the road, hold the GAS and BRAKE pedals to speed up and slow down — start-lights countdown, stars, cones, puddles, a friendly rival, and a chequered finish; grass only rumbles and slows you |
 
 ## Building a similar space
 
