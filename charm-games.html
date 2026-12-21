@@ -1423,6 +1423,92 @@ button:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
   #raceGas.pulse{animation:none}
   .racePedal{transition:none}
 }
+
+/* Compass: the standalone Compass space's real compass, transplanted.
+   Full-stage dial (centre 240,202, radius 138; top edge y=64 clears
+   the camera lens), letters fixed to the real world, fixed gold
+   marker at the top = direction you face, red needle = north, big
+   "You are facing" readout below. No Sensor diagnostics, no manual
+   north setting, no start button: opening the game starts the
+   sensors. Back (top-left) and Calibrate (top-right) sit at header
+   height, clear of the dial's top arc. */
+#view-compass{background:#000}
+#view-compass .hidden{display:none!important}
+#compassBack{position:absolute;left:48px;top:68px;z-index:30}
+#compassDialSvg{position:absolute;inset:0;width:480px;height:480px;display:block}
+#compassDialSvg .compassLabel{font-weight:800;text-anchor:middle;
+  dominant-baseline:central;paint-order:stroke;stroke:#000;
+  stroke-width:5px;stroke-linejoin:round}
+#compassLabels{opacity:.3;transition:opacity .4s ease}
+#compassLabels.live{opacity:1}
+#compassNeedle{opacity:0;transition:opacity .4s ease}
+#compassNeedle.live{opacity:1}
+/* Reading block below the dial. Safe box is 48..432 on both axes;
+   the camera lens covers x176-304, y0-64, so nothing sits up there. */
+#compassFacing{position:absolute;left:48px;right:48px;top:336px;
+  text-align:center;font-size:15px;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;color:#94a3b8}
+#compassReading{position:absolute;left:24px;right:24px;top:354px;
+  text-align:center;font-size:37px;line-height:1.05;font-weight:800;
+  letter-spacing:.01em;color:#f8fafc;white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+#compassReading.long{font-size:30px;top:359px}
+#compassReading.idle{color:#475569}
+#compassHoldFlat{position:absolute;left:48px;right:48px;top:402px;
+  text-align:center;font-size:14.5px;line-height:1.3;font-weight:500;
+  color:#64748b;white-space:nowrap}
+#compassHoldFlat.tilted{color:#fbbf24;font-weight:700}
+/* Calibrate / Recalibrate: mirrors the back button at top-right. */
+#compassCalBtn{position:absolute;right:48px;top:68px;width:124px;height:52px;
+  border-radius:16px;border:2px solid #475569;z-index:30;
+  background:rgba(10,10,10,.85);color:#e2e8f0;
+  font-size:16px;font-weight:700}
+#compassCalBtn:active{background:rgba(30,41,59,.95)}
+/* Hard-iron calibration overlay: instructions, circle-coverage
+   progress, cancel/done. Below back/Calibrate (z30) so the player
+   can always leave mid-calibration. */
+#compassCalOverlay{position:absolute;left:64px;right:64px;top:118px;
+  z-index:25;background:rgba(2,6,12,.96);
+  border:2px solid #b45309;border-radius:24px;
+  padding:16px 24px;text-align:center}
+#compassCalOverlay.done{border-color:#15803d}
+#compassCalTitle{font-size:24px;font-weight:800;color:#fde68a}
+#compassCalOverlay.done #compassCalTitle{color:#4ade80}
+#compassCalText{margin-top:8px;font-size:17px;line-height:1.35;
+  font-weight:500;color:#e2e8f0;white-space:pre-line}
+#compassCalBarTrack{margin:12px 0 6px;height:16px;border-radius:8px;
+  background:#1e293b;overflow:hidden}
+#compassCalBar{height:100%;width:0%;background:#f5b83d}
+#compassCalOverlay.done #compassCalBar{background:#22c55e}
+#compassCalPct{font-size:20px;font-weight:800;color:#f8fafc;
+  font-variant-numeric:tabular-nums}
+#compassCalCancel{margin-top:10px;width:244px;height:64px;border-radius:36px;
+  border:2px solid #475569;background:rgba(10,10,10,.9);
+  color:#e2e8f0;font-size:19px;font-weight:700}
+#compassCalCancel:active{background:rgba(30,41,59,.95)}
+/* Calibration hint: the whole banner is the retry tap target. */
+#compassCalibBtn{position:absolute;left:64px;top:238px;width:352px;min-height:108px;
+  z-index:26;border-radius:24px;border:2px solid #b45309;
+  background:rgba(24,16,4,.94);color:#fde68a;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  padding:12px 20px}
+#compassCalibBtn .hint{font-size:19px;font-weight:700;line-height:1.25}
+#compassCalibBtn .retry{font-size:15px;font-weight:600;color:#fbbf24;
+  letter-spacing:.08em;text-transform:uppercase}
+/* Honest dead end when the device exposes no absolute compass.
+   Below back/Calibrate (z30) so the player can always leave. */
+#compassNoSensor{position:absolute;inset:0;background:#000;z-index:24;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:84px 64px 56px;text-align:center;gap:16px}
+#compassNoSensor h1{margin:0;font-size:30px;line-height:1.2;font-weight:800;color:#f8fafc}
+#compassNoSensor p{margin:0;font-size:17px;line-height:1.45;color:#94a3b8}
+#compassNoSensorRetry{margin-top:10px;width:260px;height:96px;border-radius:48px;
+  border:2px solid #f5b83d;background:rgba(10,10,10,.9);
+  color:#f8fafc;font-size:22px;font-weight:800}
+#compassNoSensorRetry:active{background:rgba(60,44,8,.92)}
+@media (prefers-reduced-motion:reduce){
+  #compassLabels,#compassNeedle{transition:none}
+}
 </style>
 </head>
 <body>
@@ -2080,13 +2166,81 @@ button:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
     </div>
   </section>
 
+  <!-- ================= Compass ================= -->
+  <section class="view" id="view-compass" aria-label="Compass">
+    <svg id="compassDialSvg" viewBox="0 0 480 480" aria-hidden="true">
+      <defs>
+        <radialGradient id="compassFaceGrad" cx="50%" cy="42%" r="65%">
+          <stop offset="0%" stop-color="#16202c" />
+          <stop offset="70%" stop-color="#0b121b" />
+          <stop offset="100%" stop-color="#060a10" />
+        </radialGradient>
+      </defs>
+      <!-- Dial face: centre (240,202), radius 138. Top edge y=64 clears the lens. -->
+      <circle cx="240" cy="202" r="138" fill="url(#compassFaceGrad)" stroke="#334155" stroke-width="2" />
+      <circle cx="240" cy="202" r="120" fill="none" stroke="#1e293b" stroke-width="1.5" />
+      <circle cx="240" cy="202" r="72" fill="none" stroke="#16222f" stroke-width="1.5" />
+      <!-- Rotating card: degree ticks + needle. Rotated by -heading so the
+           letters stay fixed to the real world. -->
+      <g id="compassCard">
+        <g id="compassTicks"></g>
+        <g id="compassNeedle">
+          <!-- South half (pale) under north half (red). Needle points at N on the card. -->
+          <polygon points="240,298 228,202 252,202" fill="#cbd5e1" />
+          <polygon points="240,90 226,202 254,202" fill="#e11d2e" />
+          <polygon points="240,90 240,202 254,202" fill="#b30f20" />
+        </g>
+      </g>
+      <!-- Cardinal / intercardinal letters. Positioned by JS each frame so
+           they orbit the dial but always stay upright and readable. -->
+      <g id="compassLabels"></g>
+      <!-- Fixed marker at the top of the dial: the direction you face.
+           Sits just below the camera lens (which ends at y=64). -->
+      <line x1="240" y1="92" x2="240" y2="150" stroke="#f5b83d" stroke-width="2"
+            stroke-dasharray="3 6" opacity="0.45" />
+      <polygon points="221,66 259,66 240,92" fill="#f5b83d" stroke="#000" stroke-width="2" stroke-linejoin="round" />
+      <!-- Centre cap above everything. -->
+      <circle cx="240" cy="202" r="15" fill="#0b121b" stroke="#f5b83d" stroke-width="3" />
+      <circle cx="240" cy="202" r="4.5" fill="#f8fafc" />
+    </svg>
+    <div id="compassFacing">You are facing</div>
+    <div id="compassReading" class="idle" role="status">&mdash; &mdash; &mdash;</div>
+    <div id="compassHoldFlat">Top edge forward &mdash; hold flat like a tray</div>
+    <button class="backBtn" id="compassBack" data-back aria-label="Back to games">‹</button>
+    <button id="compassCalBtn" type="button">Calibrate</button>
+    <div id="compassCalOverlay" class="hidden" role="status" aria-label="Compass calibration">
+      <div id="compassCalTitle">Calibrate &mdash; spin flat</div>
+      <div id="compassCalText">Lay the Charm flat and spin it
+slowly through a full circle.
+A slow figure-8 works too.</div>
+      <div id="compassCalBarTrack"><div id="compassCalBar"></div></div>
+      <div id="compassCalPct">0%</div>
+      <button id="compassCalCancel" type="button">Cancel</button>
+    </div>
+    <button id="compassCalibBtn" type="button" class="hidden">
+      <span class="hint">Heading is jumping &mdash; recalibrate</span>
+      <span class="retry">Tap to recalibrate</span>
+    </button>
+    <div id="compassNoSensor" class="hidden">
+      <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true">
+        <circle cx="42" cy="42" r="36" fill="none" stroke="#475569" stroke-width="3" />
+        <polygon points="42,16 36,42 48,42" fill="#475569" />
+        <polygon points="42,68 36,42 48,42" fill="#334155" />
+        <line x1="16" y1="68" x2="68" y2="16" stroke="#e11d2e" stroke-width="5" stroke-linecap="round" />
+      </svg>
+      <h1>No compass sensor found on this device</h1>
+      <p>This device isn&rsquo;t giving a true magnetic heading, so there&rsquo;s nothing honest to point at north.</p>
+      <button id="compassNoSensorRetry" type="button">Try again</button>
+    </div>
+  </section>
+
 <canvas id="fxCanvas" width="960" height="960" aria-hidden="true"></canvas>
 </div>
 <script>
 (function(){
 "use strict";
 /* =====================================================================
-   Charm Games — thirty mini-games in one 480x480 Charm space.
+   Charm Games — thirty-one mini-games in one 480x480 Charm space.
    Each game is a separate view module (enter/exit) so it could split
    into its own space later. Shared: stage fit, audio engine, sensor hub.
    ===================================================================== */
@@ -2808,44 +2962,129 @@ var AudioEngine=(function(){
 })();
 
 /* ---------------- Sensor hub ----------------
-   First-touch gate: the Charm WebView delivers ZERO readings until the
-   first touch. Start Sensors buttons are that deliberate first touch;
-   their tap re-kicks the start (stop + fresh objects) and unlocks audio.
-   Liveness = freshness (reading within 2s), never a latch. An rAF-driven
-   watchdog restarts stalled feeds (~3.5s pacing, visible page only). */
+   ONE accelerometer and ONE gyroscope for the whole page lifetime,
+   shared by every game including Compass. This is deliberate and
+   load-bearing: on the Charm bridge the accelerometer behaves like
+   a single shared stream, not independent subscriptions. Compass
+   originally ran its own private Accelerometer({referenceFrame:
+   "device"}) next to this hub's, and after visiting Compass the
+   tilt games stopped steering — Race Car, Little Pilot and Rocket
+   alike — while GAS/BRAKE/lights kept working. The first fix
+   (per-sensor freshness + stop-and-recreate restart on Compass
+   exit / game enter) did NOT restore steering on the real Charm,
+   which rules out a merely stalled feed that a fresh subscription
+   can revive: recreating instances either re-joins the same
+   reconfigured stream, so roll lands on the wrong axis, or the
+   bridge refuses/kills later subscriptions outright. The second
+   fix (single hub, but referenceFrame:'screen') restored the
+   feed yet broke neutral: entered fresh from the menu, Race Car
+   veered right held level, because the screen frame rotates
+   x/y against the device axes steering, the gyro and the
+   compass math all assume. Hence: one hub, device frame.
+   Either way the only safe shape is: never create a second
+   accelerometer, never stop or recreate the shared one once it has
+   delivered. Compass therefore taps this hub's accel feed (see
+   onAccelTap) instead of owning a sensor, and "restart" below only
+   re-calls start() on the same objects.
+   The one exception: before the accel has EVER delivered (the
+   Charm WebView delivers zero readings until the first touch, and
+   a load-time instance may be refused), a wake may still recreate
+   the objects — that pre-delivery path is the original Start
+   Sensors behaviour that always worked. Once a reading lands,
+   everLive locks the objects in for the session.
+   Liveness = accel freshness (reading within 2s), never a latch,
+   and never masked by a live gyro: steering and shake are
+   accel-only. The rAF watchdog re-starts (same objects) a stale
+   feed with ~3.5s pacing, visible page only, and zeroes the gyro
+   handler once if the gyro feed goes stale so a frozen gyroRate
+   can never fight the accel roll fusion in the tilt games. */
 var SHAKE_THRESHOLD=26;        /* m/s^2 magnitude — shake (debounced 450ms) */
 var SensorHub=(function(){
-  var objs=[],gen=0,lastStartT=0,blocked=false;
-  var accelT=0,gyroT=0,lastShake=0;
+  var accObj=null,gyroObj=null,gen=0,lastStartT=0,blocked=false;
+  var accelT=0,gyroT=0,lastShake=0,everLive=false,gyroZeroed=false;
+  var lastAccelVec=null,lastGyroVec=null,starts=0;
   var handlers={onShake:null,onAccel:null,onGyro:null};
+  var taps=[];                 /* extra accel listeners (Compass) */
   function fresh(t){return !!t&&(performance.now()-t<2000);}
-  function isLive(){return fresh(accelT)||fresh(gyroT);}
+  function accelLive(){return fresh(accelT);}
+  function gyroLive(){return fresh(gyroT);}
+  function isLive(){return accelLive();}
   function noteAccel(x,y,z){
     if(x==null||y==null||z==null)return;
-    accelT=performance.now();
+    accelT=performance.now();everLive=true;lastAccelVec=[x,y,z];
     var mag=Math.sqrt(x*x+y*y+z*z),now=Date.now();
     if(handlers.onAccel)handlers.onAccel(mag,now,x,y,z);
+    for(var i=0;i<taps.length;i++){try{taps[i](x,y,z);}catch(e){}}
     if(mag>SHAKE_THRESHOLD&&now-lastShake>450){lastShake=now;
       if(handlers.onShake)handlers.onShake(mag);}
   }
   function noteGyro(x,y,z){ /* rad/s, as delivered */
     if(x==null||y==null||z==null)return;
-    gyroT=performance.now();
+    gyroT=performance.now();gyroZeroed=false;lastGyroVec=[x,y,z];
     if(handlers.onGyro)handlers.onGyro(x,y,z);
   }
-  function stop(){gen++;objs.forEach(function(o){try{o.stop();}catch(e){}});objs=[];}
-  function start(){
-    lastStartT=performance.now();var g=++gen;
-    try{if(window.Accelerometer){var acc=new Accelerometer({frequency:60});objs.push(acc);
-      acc.addEventListener('reading',function(){if(g===gen)noteAccel(acc.x,acc.y,acc.z);});
-      acc.addEventListener('error',function(e){if(g===gen&&e.error&&
-        (e.error.name==='NotAllowedError'||e.error.name==='SecurityError'))blocked=true;});
-      acc.start();}}catch(e){}
-    try{if(window.Gyroscope){var gy=new Gyroscope({frequency:60});objs.push(gy);
-      gy.addEventListener('reading',function(){if(g===gen)noteGyro(gy.x,gy.y,gy.z);});
-      gy.addEventListener('error',function(e){if(g===gen&&e.error&&
-        (e.error.name==='NotAllowedError'||e.error.name==='SecurityError'))blocked=true;});
-      gy.start();}}catch(e){}
+  function create(){
+    var g=++gen;
+    /* Device frame explicitly — the frame steering was verified
+       in before Compass existed, and the same frame the gyro and
+       the magnetometer report in (+x right edge, +y top/camera
+       edge, +z out of the screen). Do NOT use 'screen': that
+       rotates x/y by the screen orientation angle, so held
+       upright the gravity sitting on +y leaks into +x and reads
+       as a constant roll — neutral veered right with no tilt,
+       and tilting left/right no longer mapped cleanly either.
+       Nothing else in the space may subscribe with a different
+       frame. */
+    try{if(window.Accelerometer){
+      try{accObj=new Accelerometer({frequency:60,referenceFrame:'device'});}
+      catch(e){accObj=new Accelerometer({frequency:60});}
+      accObj.addEventListener('reading',function(){
+        if(g===gen)noteAccel(accObj.x,accObj.y,accObj.z);});
+      accObj.addEventListener('error',function(e){if(g===gen&&e.error&&
+        (e.error.name==='NotAllowedError'||e.error.name==='SecurityError'))
+        blocked=true;});
+    }}catch(e){accObj=null;}
+    try{if(window.Gyroscope){gyroObj=new Gyroscope({frequency:60});
+      gyroObj.addEventListener('reading',function(){
+        if(g===gen)noteGyro(gyroObj.x,gyroObj.y,gyroObj.z);});
+      gyroObj.addEventListener('error',function(e){if(g===gen&&e.error&&
+        (e.error.name==='NotAllowedError'||e.error.name==='SecurityError'))
+        blocked=true;});
+    }}catch(e){gyroObj=null;}
+  }
+  /* start() on the SAME objects: idempotent per spec, and the only
+     revival that cannot disturb the shared stream. */
+  function revive(){
+    lastStartT=performance.now();starts++;
+    if(accObj){try{accObj.start();}catch(e){}}
+    if(gyroObj){try{gyroObj.start();}catch(e){}}
+  }
+  /* Pre-delivery only: stop + fresh objects (original Start Sensors
+     path). After everLive this degrades to revive() — the shared
+     objects are never stopped or recreated again. */
+  function restart(){
+    blocked=false;
+    if(everLive){revive();return;}
+    accelT=0;gyroT=0;gen++;
+    if(accObj){try{accObj.stop();}catch(e){}accObj=null;}
+    if(gyroObj){try{gyroObj.stop();}catch(e){}gyroObj=null;}
+    create();revive();
+  }
+  function kick(force){
+    if(accelLive()||document.hidden)return;
+    var now=performance.now();
+    if(now-lastStartT<(force?700:3500))return;
+    restart();
+  }
+  function wake(){ /* Start Sensors tap: re-kick + audio unlock */
+    tryPermission();AudioEngine.ensure();
+    if(!accelLive())restart();
+  }
+  /* Entering a sensor game (Compass included — it taps this feed):
+     if accel is stale, revive immediately instead of waiting out
+     the watchdog pacing. No-op while readings are fresh. */
+  function ensureAccel(){
+    if(!accelLive()&&!document.hidden)restart();
   }
   function tryPermission(){try{
     if(typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission)
@@ -2853,27 +3092,39 @@ var SensorHub=(function(){
     if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)
       DeviceOrientationEvent.requestPermission().catch(function(){});
   }catch(e){}}
-  function kick(force){
-    if(isLive()||document.hidden)return;
-    var now=performance.now();
-    if(now-lastStartT<(force?700:3500))return;
-    blocked=false;stop();start();
-  }
-  function wake(){ /* Start Sensors tap: re-kick + audio unlock */
-    tryPermission();AudioEngine.ensure();
-    if(!isLive()){stop();start();}
-  }
-  start();
+  create();revive();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)kick(true);});
   addEventListener('focus',function(){kick(true);});
   addEventListener('pageshow',function(){kick(true);});
-  /* rAF watchdog + freshness-driven Start Sensors visibility */
+  /* rAF watchdog + freshness-driven Start Sensors visibility,
+     keyed to accel freshness alone. Also zeroes a stale gyro
+     handler once per episode (frozen gyroRate insurance). */
   (function watchdog(){
-    stage.classList.toggle('sensors-live',isLive());
-    if(!isLive())kick(false);
+    stage.classList.toggle('sensors-live',accelLive());
+    if(!accelLive())kick(false);
+    if(handlers.onGyro&&gyroT&&!gyroZeroed&&
+        performance.now()-gyroT>300){
+      gyroZeroed=true;handlers.onGyro(0,0,0);
+    }
     requestAnimationFrame(watchdog);
   })();
-  return{handlers:handlers,isLive:isLive,wake:wake,kick:kick,
+  return{handlers:handlers,isLive:isLive,accelLive:accelLive,
+    gyroLive:gyroLive,wake:wake,kick:kick,restart:restart,
+    ensureAccel:ensureAccel,
+    /* Compass gravity tap: fn(x,y,z) on every accel reading,
+       alongside (never instead of) the current game's handler. */
+    onAccelTap:function(fn){if(taps.indexOf(fn)<0)taps.push(fn);},
+    offAccelTap:function(fn){var i=taps.indexOf(fn);
+      if(i>=0)taps.splice(i,1);},
+    /* On-device diagnosis: ages + last vectors distinguish a dead
+       feed (age grows) from a wrong-frame feed (fresh, but x/y
+       respond to pitch instead of roll). */
+    snapshot:function(){var now=performance.now();
+      return{accelLive:accelLive(),gyroLive:gyroLive(),
+        everLive:everLive,blocked:blocked,starts:starts,
+        accelAgeMs:accelT?Math.round(now-accelT):null,
+        gyroAgeMs:gyroT?Math.round(now-gyroT):null,
+        accel:lastAccelVec,gyro:lastGyroVec};},
     setHandlers:function(h){handlers.onShake=h.onShake||null;
       handlers.onAccel=h.onAccel||null;handlers.onGyro=h.onGyro||null;},
     clearHandlers:function(){handlers.onShake=handlers.onAccel=handlers.onGyro=null;}};
@@ -10508,6 +10759,12 @@ var DriverGame=(function(){
   var bends=[],items=[],animals=[],arrivalS=0;
   var d=0,speed=70,truckX=240,steer=0,steerTarget=0,onGrass=false;
   var rollF=0,rollInit=false,gyroRate=0,lastAccelMs=0,lastAccelWall=0;
+  /* Neutral baseline: roll captured from fresh, near-level samples
+     at entry (see onAccel). Steering is relative to it, so a
+     persistent offset in the gravity vector — sensor bias, or the
+     angle the Charm naturally sits at in the player's hands —
+     can never read as a constant turn. Null while capturing. */
+  var rollBase=null,baseSum=0,baseN=0,baseStartWall=0;
   var bendsDone=0,whooshes=0,grassEntries=0,dings=0,honks=0,waves=0;
   var starsGot=0,gatesGot=0,leanBoost=0;
   var puttT=0,bumpT=0,buzzT=0,puffT=0,trailT=0,hintT=0,hintDone=false;
@@ -10642,17 +10899,22 @@ var DriverGame=(function(){
 
   /* ---------- tilt steering ---------- */
   function updateSteerTarget(){
-    /* On the real device, tilting the right edge down drives ax
-       positive, so the steering angle is the roll itself:
-       positive = steer right, negative = steer left. (Verified on
-       hardware — the negated mapping steered backwards.) The truck
-       and the steering-wheel indicator both follow this same steer
-       value, so they always turn the way the player tilted. */
-    var deg=rollF*180/Math.PI;
+    /* On the real Charm, tilting the right edge down drives ax
+       NEGATIVE, so roll (atan2(ax, ...)) goes negative for a right
+       tilt and positive for a left tilt. Steering is therefore the
+       NEGATED roll relative to neutral: deg<0 = tilt right = steer
+       right, deg>0 = tilt left = steer left. (Hardware-verified
+       Dec 15, 2026: the un-negated mapping steered backwards —
+       tilt left went right.) Baseline capture and dead zone are
+       unchanged; only this output sign flips. The truck and the
+       steering-wheel indicator both follow this same steer value,
+       so they always turn the way the player tilted. */
+    if(rollBase==null){steerTarget=0;return;}
+    var deg=(rollF-rollBase)*180/Math.PI;
     var a=Math.abs(deg);
-    if(a<=4){steerTarget=0;return;}        /* dead zone around flat */
+    if(a<=4){steerTarget=0;return;}        /* dead zone around neutral */
     var mag=clamp((a-4)/22,0,1);           /* full lock by ~26 deg */
-    steerTarget=(deg<0?-1:1)*Math.pow(mag,0.85);
+    steerTarget=(deg<0?1:-1)*Math.pow(mag,0.85);
   }
   function onAccel(mag,atMs,x,y,z){
     if(x==null||y==null||z==null)return;
@@ -10667,9 +10929,29 @@ var DriverGame=(function(){
       rollF=alpha*predicted+(1-alpha)*rollA;
     }
     lastAccelMs=nowMs;lastAccelWall=performance.now();
+    if(rollBase==null){
+      /* Capture neutral from fresh samples only: skip the first
+         150ms (filter settling / menu-tap motion), then average
+         near-level samples (|roll| <= 18deg, magnitude near 1g so
+         shakes and walking don't count) for ~0.4s. Until the
+         baseline lands the target is 0 — straight, never a stale
+         or biased turn. If no near-level sample arrives within
+         1.5s (entered already tilted hard), fall back to absolute
+         roll (baseline 0) so steering still works. The clamp
+         keeps a tilted entry from redefining neutral wholesale. */
+      if(!baseStartWall)baseStartWall=lastAccelWall;
+      var magA=Math.sqrt(x*x+y*y+z*z);
+      if(lastAccelWall-baseStartWall>150&&
+          Math.abs(rollF)<=0.315&&magA>7&&magA<12.5){
+        baseSum+=rollF;baseN++;
+      }
+      if(baseN>=24||lastAccelWall-baseStartWall>1500)
+        rollBase=baseN>=3?clamp(baseSum/baseN,-0.315,0.315):0;
+      steerTarget=0;return;
+    }
     updateSteerTarget();
   }
-  function onGyro(x,y,z){gyroRate=y||0;}
+  function onGyro(x,y,z){gyroRate=clamp(y||0,-3,3);}
 
   /* ---------- game flow ---------- */
   function spawnSparkles(x,y,n){
@@ -10694,6 +10976,7 @@ var DriverGame=(function(){
     buildTrip(forcedDirs);
     state='driving';d=0;speed=70;truckX=240;
     steer=0;steerTarget=0;rollF=0;rollInit=false;gyroRate=0;
+    rollBase=null;baseSum=0;baseN=0;baseStartWall=0;
     onGrass=false;bendsDone=0;whooshes=0;grassEntries=0;dings=0;
     honks=0;waves=0;starsGot=0;gatesGot=0;leanBoost=0;
     puttT=0;bumpT=0;buzzT=0;puffT=0;trailT=0;hintT=0;hintDone=false;
@@ -10732,7 +11015,7 @@ var DriverGame=(function(){
   function step(dt){
     now+=dt;
     /* Stale sensor feed: steering eases back to flat, never stuck. */
-    if(lastAccelWall&&performance.now()-lastAccelWall>1200)
+    if(lastAccelWall&&performance.now()-lastAccelWall>700)
       steerTarget*=Math.max(0,1-dt*3);
     steer+=(steerTarget-steer)*Math.min(1,dt*7);
     if(Math.abs(steer)>0.35)hintDone=true;
@@ -11292,6 +11575,10 @@ var DriverGame=(function(){
       steer:Math.round(steer*100)/100,
       steerTarget:Math.round(steerTarget*100)/100,
       rollDeg:Math.round(rollF*180/Math.PI*10)/10,
+      rollBaseDeg:rollBase==null?null:
+        Math.round(rollBase*180/Math.PI*10)/10,
+      neutralDeg:rollBase==null?null:
+        Math.round((rollF-rollBase)*180/Math.PI*10)/10,
       bendsDone:bendsDone,bendCount:BEND_COUNT,
       nextBendDir:next?next.dir:0,
       nextBendStart:next?next.start:null,
@@ -11310,6 +11597,11 @@ var DriverGame=(function(){
   return{
     enter:function(){
       if(!initialized)reset();
+      /* Fresh neutral every entry: re-seed the roll filter and
+         re-capture the baseline from fresh samples, so no stale
+         target or old offset steers the truck. */
+      rollInit=false;steerTarget=0;gyroRate=0;
+      rollBase=null;baseSum=0;baseN=0;baseStartWall=0;
       frozen=false;lastT=performance.now();
       SensorHub.setHandlers({onAccel:onAccel,onGyro:onGyro});
       cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
@@ -11328,11 +11620,11 @@ var DriverGame=(function(){
     feedAccel:feedAccel,
     feedGyro:function(x,y,z){onGyro(x,y,z);},
     /* Synthetic tilt: positive degrees = right edge down. Matches
-       the real device's polarity (right edge down = ax positive),
+       the real Charm's polarity (right edge down = ax NEGATIVE),
        so feedRoll(+20) steers right and feedRoll(-20) steers left. */
     feedRoll:function(degRight){
       var r=degRight*Math.PI/180;
-      feedAccel(Math.sin(r)*9.8,0,Math.cos(r)*9.8);
+      feedAccel(-Math.sin(r)*9.8,0,Math.cos(r)*9.8);
     },
     demoStraight:function(){
       demoSetup();d=90;truckX=centerAt(d);steer=0;steerTarget=0;
@@ -13115,6 +13407,12 @@ var PilotGame=(function(){
   var rings=[],clouds=[],stars=[],ambient=[];
   var d=0,prevD=0,speed=70,planeX=240,steer=0,steerTarget=0;
   var rollF=0,rollInit=false,gyroRate=0,lastAccelMs=0,lastAccelWall=0;
+  /* Neutral baseline: roll captured from fresh, near-level samples
+     at entry (see onAccel). Steering is relative to it, so a
+     persistent offset in the gravity vector — sensor bias, or the
+     angle the Charm naturally sits at in the player's hands —
+     can never read as a constant turn. Null while capturing. */
+  var rollBase=null,baseSum=0,baseN=0,baseStartWall=0;
   var ringsThrough=0,ringsMissed=0,cloudsPoofed=0,starsGot=0,loops=0;
   var loopT=-1,loopCooldown=0,loopTrailT=0,gearT=0,propAngle=0;
   var puttT=0,puffT=0,hintT=0,hintDone=false,soundsPlayed=0;
@@ -13237,17 +13535,21 @@ var PilotGame=(function(){
 
   /* ---------- tilt steering (Little Driver's, unchanged) ---------- */
   function updateSteerTarget(){
-    /* On the real device, tilting the right edge down drives ax
-       positive, so the steering angle is the roll itself:
-       positive = steer right, negative = steer left. (Verified on
-       hardware — the negated mapping steered backwards.) The plane
-       banks and the lean indicator both follow this same steer
-       value, so they always turn the way the player tilted. */
-    var deg=rollF*180/Math.PI;
+    /* On the real Charm, tilting the right edge down drives ax
+       NEGATIVE, so roll goes negative for a right tilt and positive
+       for a left tilt. Steering is the NEGATED roll relative to
+       neutral: deg<0 = tilt right = steer right, deg>0 = tilt left
+       = steer left — same hardware-verified sign as Little Driver /
+       Race Car (the un-negated mapping steered backwards). Baseline
+       capture and dead zone unchanged; only this output sign flips.
+       The plane banks and the lean indicator both follow this same
+       steer value, so they turn the way the player tilted. */
+    if(rollBase==null){steerTarget=0;return;}
+    var deg=(rollF-rollBase)*180/Math.PI;
     var a=Math.abs(deg);
-    if(a<=4){steerTarget=0;return;}        /* dead zone around flat */
+    if(a<=4){steerTarget=0;return;}        /* dead zone around neutral */
     var mag=clamp((a-4)/22,0,1);           /* full lock by ~26 deg */
-    steerTarget=(deg<0?-1:1)*Math.pow(mag,0.85);
+    steerTarget=(deg<0?1:-1)*Math.pow(mag,0.85);
   }
   function onAccel(mag,atMs,x,y,z){
     if(x==null||y==null||z==null)return;
@@ -13262,9 +13564,29 @@ var PilotGame=(function(){
       rollF=alpha*predicted+(1-alpha)*rollA;
     }
     lastAccelMs=nowMs;lastAccelWall=performance.now();
+    if(rollBase==null){
+      /* Capture neutral from fresh samples only: skip the first
+         150ms (filter settling / menu-tap motion), then average
+         near-level samples (|roll| <= 18deg, magnitude near 1g so
+         shakes and walking don't count) for ~0.4s. Until the
+         baseline lands the target is 0 — straight, never a stale
+         or biased turn. If no near-level sample arrives within
+         1.5s (entered already tilted hard), fall back to absolute
+         roll (baseline 0) so steering still works. The clamp
+         keeps a tilted entry from redefining neutral wholesale. */
+      if(!baseStartWall)baseStartWall=lastAccelWall;
+      var magA=Math.sqrt(x*x+y*y+z*z);
+      if(lastAccelWall-baseStartWall>150&&
+          Math.abs(rollF)<=0.315&&magA>7&&magA<12.5){
+        baseSum+=rollF;baseN++;
+      }
+      if(baseN>=24||lastAccelWall-baseStartWall>1500)
+        rollBase=baseN>=3?clamp(baseSum/baseN,-0.315,0.315):0;
+      steerTarget=0;return;
+    }
     updateSteerTarget();
   }
-  function onGyro(x,y,z){gyroRate=y||0;}
+  function onGyro(x,y,z){gyroRate=clamp(y||0,-3,3);}
 
   /* ---------- game flow ---------- */
   function spawnSparkles(x,y,n){
@@ -13289,6 +13611,7 @@ var PilotGame=(function(){
     buildFlight();
     state='flying';d=0;prevD=0;speed=70;planeX=240;
     steer=0;steerTarget=0;rollF=0;rollInit=false;gyroRate=0;
+    rollBase=null;baseSum=0;baseN=0;baseStartWall=0;
     ringsThrough=0;ringsMissed=0;cloudsPoofed=0;starsGot=0;loops=0;
     loopT=-1;loopCooldown=0;loopTrailT=0;gearT=0;propAngle=0;
     puttT=0;puffT=0;hintT=0;hintDone=false;
@@ -13331,7 +13654,7 @@ var PilotGame=(function(){
   function step(dt){
     now+=dt;
     /* Stale sensor feed: steering eases back to flat, never stuck. */
-    if(lastAccelWall&&performance.now()-lastAccelWall>1200)
+    if(lastAccelWall&&performance.now()-lastAccelWall>700)
       steerTarget*=Math.max(0,1-dt*3);
     steer+=(steerTarget-steer)*Math.min(1,dt*7);
     if(Math.abs(steer)>0.35)hintDone=true;
@@ -13801,6 +14124,10 @@ var PilotGame=(function(){
       steer:Math.round(steer*100)/100,
       steerTarget:Math.round(steerTarget*100)/100,
       rollDeg:Math.round(rollF*180/Math.PI*10)/10,
+      rollBaseDeg:rollBase==null?null:
+        Math.round(rollBase*180/Math.PI*10)/10,
+      neutralDeg:rollBase==null?null:
+        Math.round((rollF-rollBase)*180/Math.PI*10)/10,
       ringsThrough:ringsThrough,ringsMissed:ringsMissed,
       ringCount:RING_COUNT,
       nextRingS:next?next.s:null,nextRingX:next?Math.round(next.x):null,
@@ -13822,6 +14149,11 @@ var PilotGame=(function(){
   return{
     enter:function(){
       if(!initialized)reset();
+      /* Fresh neutral every entry: re-seed the roll filter and
+         re-capture the baseline from fresh samples, so no stale
+         target or old offset steers the plane. */
+      rollInit=false;steerTarget=0;gyroRate=0;
+      rollBase=null;baseSum=0;baseN=0;baseStartWall=0;
       frozen=false;lastT=performance.now();
       SensorHub.setHandlers({onAccel:onAccel,onGyro:onGyro});
       cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
@@ -13841,12 +14173,12 @@ var PilotGame=(function(){
     feedAccel:feedAccel,
     feedGyro:function(x,y,z){onGyro(x,y,z);},
     /* Synthetic tilt: positive degrees = right edge down. Matches
-       the real device's polarity (right edge down = ax positive),
+       the real Charm's polarity (right edge down = ax NEGATIVE),
        so feedRoll(+20) steers right and feedRoll(-20) steers left,
        exactly as in Little Driver. */
     feedRoll:function(degRight){
       var r=degRight*Math.PI/180;
-      feedAccel(Math.sin(r)*9.8,0,Math.cos(r)*9.8);
+      feedAccel(-Math.sin(r)*9.8,0,Math.cos(r)*9.8);
     },
     demoFlight:function(){
       demoSetup();d=520;prevD=d;planeX=205;steer=0.3;steerTarget=0.3;
@@ -16396,9 +16728,12 @@ var RocketGame=(function(){
   });
   /* Tilt steering: ROLL left/right, relative to the pose held at
      launch, so however the Charm is held, that pose is neutral.
-     Tilting the right edge down drives ax positive and steers
-     right (same verified mapping as Little Driver / Little
-     Pilot), complementary-filtered with gyro.y. */
+     Tilting the right edge down drives ax NEGATIVE on the real
+     Charm, so roll goes negative for a right tilt; tiltSteer is
+     the NEGATED roll relative to neutral (deg<0 = right), the
+     same hardware-verified sign as Little Driver / Little Pilot /
+     Race Car. Complementary-filtered with gyro.y; baseline and
+     dead zone unchanged. */
   function onAccel(mag,atMs,x,y,z){
     if(x==null||y==null||z==null)return;
     var rollA=Math.atan2(x,Math.sqrt(y*y+z*z));
@@ -16417,9 +16752,9 @@ var RocketGame=(function(){
       tiltSteer=0;return;
     }
     var deg=(rollF-rollBase)*180/Math.PI,a=Math.abs(deg);
-    tiltSteer=a<=4?0:(deg>0?1:-1)*clamp((a-4)/20,0,1);
+    tiltSteer=a<=4?0:(deg>0?-1:1)*clamp((a-4)/20,0,1);
   }
-  function onGyro(x,y,z){gyroRate=y||0;}
+  function onGyro(x,y,z){gyroRate=clamp(y||0,-3,3);}
   function collectItem(it){
     it.got=true;starsGot++;
     if(it.kind==='crescent'){
@@ -17637,8 +17972,10 @@ var SpiderGame=(function(){
   });
 
   /* Tilt: roll left/right relative to the pose at entry, same
-     complementary filter + sign as Little Driver / Rocket
-     (right edge down = positive = lean faster/forward). */
+     complementary filter + sign as Little Driver / Rocket.
+     Right edge down drives ax negative on the real Charm, so
+     tiltSteer is the negated roll: tilt right = positive = lean
+     faster/forward, tilt left = slower. */
   function onAccel(mag,atMs,x,y,z){
     if(x==null||y==null||z==null)return;
     var rollA=Math.atan2(x,Math.sqrt(y*y+z*z));
@@ -17654,9 +17991,9 @@ var SpiderGame=(function(){
     lastAccelMs=nowMs;lastAccelWall=performance.now();
     if(rollBase==null){rollBase=rollF;tiltSteer=0;return;}
     var deg=(rollF-rollBase)*180/Math.PI,a=Math.abs(deg);
-    tiltSteer=a<=4?0:(deg>0?1:-1)*clamp((a-4)/20,0,1);
+    tiltSteer=a<=4?0:(deg>0?-1:1)*clamp((a-4)/20,0,1);
   }
-  function onGyro(x,y,z){gyroRate=y||0;}
+  function onGyro(x,y,z){gyroRate=clamp(y||0,-3,3);}
 
   /* ---------- collectibles + rescues ---------- */
   function collectStar(s){
@@ -18412,6 +18749,12 @@ var RaceGame=(function(){
   var bends=[],stars=[],cones=[],puddles=[];
   var d=0,speed=0,carX=192,steer=0,tiltTarget=0,keySteer=0,onGrass=false;
   var rollF=0,rollInit=false,gyroRate=0,lastAccelMs=0,lastAccelWall=0;
+  /* Neutral baseline: roll captured from fresh, near-level samples
+     at entry (see onAccel). Steering is relative to it, so a
+     persistent offset in the gravity vector — sensor bias, or the
+     angle the Charm naturally sits at in the player's hands —
+     can never read as a constant turn. Null while capturing. */
+  var rollBase=null,baseSum=0,baseN=0,baseStartWall=0;
   var gasHeld=false,brakeHeld=false,keyGas=false,keyBrake=false;
   var countT=0,countPhase=-1,goFlashT=0,learnedGas=false;
   var rivalD=0,rivalSpeed=0,rivalX=288,rivalLane=48,rivalSteer=0;
@@ -18552,15 +18895,20 @@ var RaceGame=(function(){
 
   /* ---------- tilt steering (Little Driver's, unchanged) ---------- */
   function updateTiltTarget(){
-    /* Tilting the right edge down drives ax positive, so the
-       steering angle is the roll itself: positive = steer right,
-       negative = steer left. Verified on hardware for Little
-       Driver; the car and its front wheels follow this same value. */
-    var deg=rollF*180/Math.PI;
+    /* Tilting the right edge down drives ax NEGATIVE on the real
+       Charm, so roll goes negative for a right tilt and positive
+       for a left tilt. Steering is the NEGATED roll relative to
+       the captured neutral: deg<0 = tilt right = steer right,
+       deg>0 = tilt left = steer left. (Hardware-verified Dec 15,
+       2026: un-negated, tilt left steered right.) Baseline capture
+       and dead zone unchanged; only this output sign flips. The car
+       and its front wheels follow this same value. */
+    if(rollBase==null){tiltTarget=0;return;}
+    var deg=(rollF-rollBase)*180/Math.PI;
     var a=Math.abs(deg);
-    if(a<=4){tiltTarget=0;return;}        /* dead zone around flat */
+    if(a<=4){tiltTarget=0;return;}        /* dead zone around neutral */
     var mag=clamp((a-4)/22,0,1);           /* full lock by ~26 deg */
-    tiltTarget=(deg<0?-1:1)*Math.pow(mag,0.85);
+    tiltTarget=(deg<0?1:-1)*Math.pow(mag,0.85);
   }
   function onAccel(mag,atMs,x,y,z){
     if(x==null||y==null||z==null)return;
@@ -18575,9 +18923,29 @@ var RaceGame=(function(){
       rollF=alpha*predicted+(1-alpha)*rollA;
     }
     lastAccelMs=nowMs;lastAccelWall=performance.now();
+    if(rollBase==null){
+      /* Capture neutral from fresh samples only: skip the first
+         150ms (filter settling / menu-tap motion), then average
+         near-level samples (|roll| <= 18deg, magnitude near 1g so
+         shakes and walking don't count) for ~0.4s. Until the
+         baseline lands the target is 0 — straight, never a stale
+         or biased turn. If no near-level sample arrives within
+         1.5s (entered already tilted hard), fall back to absolute
+         roll (baseline 0) so steering still works. The clamp
+         keeps a tilted entry from redefining neutral wholesale. */
+      if(!baseStartWall)baseStartWall=lastAccelWall;
+      var magA=Math.sqrt(x*x+y*y+z*z);
+      if(lastAccelWall-baseStartWall>150&&
+          Math.abs(rollF)<=0.315&&magA>7&&magA<12.5){
+        baseSum+=rollF;baseN++;
+      }
+      if(baseN>=24||lastAccelWall-baseStartWall>1500)
+        rollBase=baseN>=3?clamp(baseSum/baseN,-0.315,0.315):0;
+      tiltTarget=0;return;
+    }
     updateTiltTarget();
   }
-  function onGyro(x,y,z){gyroRate=y||0;}
+  function onGyro(x,y,z){gyroRate=clamp(y||0,-3,3);}
   function steerTargetNow(){
     if(keySteer)return keySteer*0.92;
     return tiltTarget;
@@ -18626,6 +18994,7 @@ var RaceGame=(function(){
     state='countdown';countT=0;countPhase=-1;goFlashT=0;
     d=0;speed=0;carX=centerAt(0)-48;
     steer=0;tiltTarget=0;rollF=0;rollInit=false;gyroRate=0;
+    rollBase=null;baseSum=0;baseN=0;baseStartWall=0;
     onGrass=false;wobbleT=0;teachStage=0;panelT=0;carYOffset=0;
     learnedGas=gasOn();
     rivalD=0;rivalSpeed=0;rivalLane=48;
@@ -18718,7 +19087,7 @@ var RaceGame=(function(){
   /* ---------- simulation ---------- */
   function step(dt){
     now+=dt;
-    if(lastAccelWall&&performance.now()-lastAccelWall>1200)
+    if(lastAccelWall&&performance.now()-lastAccelWall>700)
       tiltTarget*=Math.max(0,1-dt*3);
     var target=steerTargetNow();
     steer+=(target-steer)*Math.min(1,dt*7);
@@ -19486,6 +19855,10 @@ var RaceGame=(function(){
       steer:Math.round(steer*100)/100,
       steerTarget:Math.round(steerTargetNow()*100)/100,
       rollDeg:Math.round(rollF*180/Math.PI*10)/10,
+      rollBaseDeg:rollBase==null?null:
+        Math.round(rollBase*180/Math.PI*10)/10,
+      neutralDeg:rollBase==null?null:
+        Math.round((rollF-rollBase)*180/Math.PI*10)/10,
       gas:gasOn(),brake:brakeOn(),
       rivalD:Math.round(rivalD),rivalGap:Math.round(rivalD-d),
       rivalX:Math.round(rivalX),
@@ -19496,7 +19869,8 @@ var RaceGame=(function(){
       grassEntries:grassEntries,honks:honks,rivalHonks:rivalHonks,
       brakes:brakes,racesDone:racesDone,
       hint:hintEl.textContent,
-      sensorsLive:SensorHub.isLive()};
+      sensorsLive:SensorHub.isLive(),
+      sensors:SensorHub.snapshot()};
   }
   function demoSetup(kind){
     reset(7);
@@ -19519,6 +19893,12 @@ var RaceGame=(function(){
   return{
     enter:function(){
       if(!initialized)reset();
+      /* Fresh tilt baseline every entry: re-seed the roll filter
+         and re-capture neutral from fresh near-level samples
+         (during the countdown) instead of steering from a stale
+         target or a biased absolute roll. */
+      rollInit=false;tiltTarget=0;gyroRate=0;
+      rollBase=null;baseSum=0;baseN=0;baseStartWall=0;
       frozen=false;lastT=performance.now();
       SensorHub.setHandlers({onAccel:onAccel,onGyro:onGyro});
       cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
@@ -19542,13 +19922,1296 @@ var RaceGame=(function(){
     feedAccel:feedAccel,
     feedGyro:function(x,y,z){onGyro(x,y,z);},
     /* Synthetic tilt: positive degrees = right edge down, matching
-       the real device (right edge down = ax positive), so
+       the real Charm (right edge down = ax NEGATIVE), so
        feedRoll(+20) steers right and feedRoll(-20) steers left. */
     feedRoll:function(degRight){
       var r=degRight*Math.PI/180;
-      feedAccel(Math.sin(r)*9.8,0,Math.cos(r)*9.8);
+      feedAccel(-Math.sin(r)*9.8,0,Math.cos(r)*9.8);
     },
     demoSetup:demoSetup
+  };
+})();
+
+/* ================= Compass =================
+   The standalone Compass space's working real compass, transplanted
+   into the games menu with the diagnostics stripped out: no Sensor
+   panel, no raw values, no manual north setting, and no start
+   button — opening the game starts the sensors and the dial goes
+   live on its own. Letters stay fixed to the real world, the fixed
+   gold marker at the top is the direction you face, the red needle
+   points north, and the big readout says what you are facing.
+
+   Why calibration is required: on the real Charm the delivered
+   magnetic field is dominated by an offset fixed to the device
+   (speaker/case magnets, uncalibrated sensor) — about (-341, +319)
+   against an Earth horizontal amplitude of only ~46 in the same
+   reported units (~10:1), so a flat 180-degree spin barely moved
+   the raw heading (42.6 -> 51.1) instead of flipping it. The
+   calibration below learns that hard-iron offset from a slow flat
+   spin (least-squares circle fit, figure-8 for the third axis,
+   persisted in localStorage under the same key the standalone
+   Compass space uses) and the heading is computed from the
+   corrected field, tilt-compensated with the accelerometer
+   gravity vector. Until an offset exists, no heading is presented
+   as north. A strong wrap-aware circular low-pass with a ~3-degree
+   deadband keeps the needle calm held still while still following
+   a real turn within about a second. */
+var CompassGame=(function(){
+  var view=$('view-compass');
+  var CX=240,CY=202;
+  var SVGNS="http://www.w3.org/2000/svg";
+  var ticksEl=$('compassTicks');
+  for(var a=0;a<360;a+=10){
+    var cardinal=a%90===0,major=a%30===0;
+    var rOuter=134,rInner=cardinal?116:major?122:127;
+    var rad=a*Math.PI/180;
+    var line=document.createElementNS(SVGNS,"line");
+    line.setAttribute("x1",CX+Math.sin(rad)*rInner);
+    line.setAttribute("y1",CY-Math.cos(rad)*rInner);
+    line.setAttribute("x2",CX+Math.sin(rad)*rOuter);
+    line.setAttribute("y2",CY-Math.cos(rad)*rOuter);
+    line.setAttribute("stroke",cardinal?"#f8fafc":major?"#94a3b8":"#475569");
+    line.setAttribute("stroke-width",cardinal?4:major?3:2);
+    line.setAttribute("stroke-linecap","round");
+    ticksEl.appendChild(line);
+  }
+  var POINTS=[
+    {t:"N", a:0,   size:36,fill:"#ff3b47"},
+    {t:"NE",a:45,  size:21,fill:"#94a3b8"},
+    {t:"E", a:90,  size:32,fill:"#f8fafc"},
+    {t:"SE",a:135, size:21,fill:"#94a3b8"},
+    {t:"S", a:180, size:32,fill:"#f8fafc"},
+    {t:"SW",a:225, size:21,fill:"#94a3b8"},
+    {t:"W", a:270, size:32,fill:"#f8fafc"},
+    {t:"NW",a:315, size:21,fill:"#94a3b8"}];
+  var labelsG=$('compassLabels');
+  var labelEls=POINTS.map(function(p){
+    var el=document.createElementNS(SVGNS,"text");
+    el.setAttribute("class","compassLabel");
+    el.setAttribute("font-size",p.size);
+    el.setAttribute("fill",p.fill);
+    el.textContent=p.t;
+    labelsG.appendChild(el);
+    return el;
+  });
+  var card=$('compassCard'),needle=$('compassNeedle'),
+      readingEl=$('compassReading'),holdFlatEl=$('compassHoldFlat'),
+      calibBtn=$('compassCalibBtn'),noSensorEl=$('compassNoSensor'),
+      calBtn=$('compassCalBtn'),calOverlay=$('compassCalOverlay'),
+      calTitle=$('compassCalTitle'),calText=$('compassCalText'),
+      calBar=$('compassCalBar'),calPct=$('compassCalPct'),
+      calCancel=$('compassCalCancel');
+
+  function isNum(v){return typeof v==="number"&&isFinite(v);}
+  var NAMES=["NORTH","NORTHEAST","EAST","SOUTHEAST",
+             "SOUTH","SOUTHWEST","WEST","NORTHWEST"];
+  function norm(d){return ((d%360)+360)%360;}
+  function shortest(d){return ((d+540)%360)-180;}
+  function pad3(n){return ("00"+n).slice(-3);}
+
+  /* ---------- heading state ---------- */
+  var smoothed=null;   /* circular low-pass of offset headings */
+  var target=null;     /* deadbanded heading the dial eases toward */
+  var displayed=null;  /* heading actually drawn (dial + text agree) */
+  var lastRendered=null;
+  var lastFrameAt=0;   /* rAF timestamp of the previous frame */
+  /* Deadband state: while headingMoving is false, target is frozen,
+     so the dial and the readout (both drawn from displayed) hold
+     perfectly still through small wobbles. A real turn (smoothed
+     heading 3+ degrees from the frozen target) re-enters moving
+     mode; errEma/velEma detect the turn ending so the target can
+     freeze again at the settled heading. */
+  var headingMoving=true;
+  var stillSince=0;    /* when settle criteria first held */
+  var errEma=0;        /* low-passed raw-minus-smoothed (deg) */
+  var velEma=0;        /* low-passed smoothed speed (deg/sec) */
+
+  /* Fixed north offset, baked in: displayed = (raw corrected - 260
+     + 360) % 360, so a raw corrected 260 reads 0/N and 350 reads
+     90/E. Set on the real Charm 2026-12-15 after hard-iron
+     calibration (at true north the corrected heading read 260).
+     There is deliberately no UI to change it in the games version
+     and it is never loaded from storage, so nothing can drift it. */
+  var NORTH_OFFSET=260;
+  function offsetHeading(rawDeg){return norm(rawDeg-NORTH_OFFSET);}
+
+  function render(heading,live){
+    card.setAttribute("transform","rotate("+(-heading)+" "+CX+" "+CY+")");
+    for(var i=0;i<POINTS.length;i++){
+      var ang=(POINTS[i].a-heading)*Math.PI/180;
+      labelEls[i].setAttribute("x",CX+Math.sin(ang)*100);
+      labelEls[i].setAttribute("y",CY-Math.cos(ang)*100);
+    }
+    if(!live)return; /* parked dial: readout stays dashes, no fake heading */
+    var rounded=Math.round(heading)%360;
+    var text=NAMES[Math.round(rounded/45)%8]+" \u2014 "+pad3(rounded)+"\u00B0";
+    if(readingEl.textContent!==text){
+      readingEl.textContent=text;
+      readingEl.className=text.length>14?"long":"";
+    }
+  }
+  render(0,false); /* park the card, dimmed, needle hidden, readout dashes */
+
+  /* ---------- sensor plumbing ---------- */
+  var entered=false;   /* compass view is the active game */
+  var started=false;   /* sensors kicked for this visit */
+  var sensor=null;            /* AbsoluteOrientationSensor instance */
+  var absoluteState="unknown"; /* unknown | live | unavailable */
+  var magState="unknown";      /* unknown | live | unavailable */
+  var lastFresh=0;            /* last accepted heading (any source) */
+  var lastMagAt=0;            /* last Magnetometer heading */
+  var lastQuatAt=0;           /* last AbsoluteOrientationSensor heading */
+  var lastDriver="";          /* source that last drove the dial */
+  var attemptStart=0;         /* when the current wake attempt began */
+  var attemptResolved=false;  /* no-sensor already shown for this attempt */
+  var lastRestart=0;
+  var prevRaw=null,prevRawAt=0,wildHits=[];
+  var prevSmoothAt=0;
+  var tiltNow=null;           /* last tilt from flat (deg) */
+  var heldNow=false;          /* heading held (near-vertical) vs live */
+
+  /* Hard-iron calibration state (engine below, after the heading
+     math). calOffset is the applied, persisted offset
+     {x, y, z|null, r, at}; z is null after a flat-only calibration,
+     because a flat spin never sweeps the z axis. */
+  var calOffset=null;
+  var calibrating=false;
+  var calPhase=1;          /* 1 = flat spin (x/y), 2 = figure-8 (z) */
+  var calSamples=[];       /* {m:[x,y,z], tilt} collected this run */
+  var calFrozenXY=null;    /* {x,y,r} locked in when phase 1 completes */
+  var calFit=null;         /* provisional fit {x,y,z,r,coverage} */
+  var calAutoPrompted=false;
+  var calLastEval=0,calLastSample=null,calLastSampleAt=0;
+  var calDoneTimer=0;
+
+  /* The reference direction is the top edge of the Charm (the camera
+     end), never the screen. Say so on screen. */
+  var lastGuidance=null;
+  function setGuidance(){
+    /* Without a learned z offset, tilt mixes the steep vertical
+       Earth field into x/y and skews the heading fast (~20 degrees
+       at 10 degrees of tilt here), so warn much earlier than with a
+       full figure-8 calibration. */
+    var zKnown=!!(calOffset&&isNum(calOffset.z));
+    var tilted=!calibrating&&isNum(tiltNow)&&
+      tiltNow>(zKnown?35:12);
+    /* An uncalibrated heading is not north: say so until the
+       hard-iron offset has been learned from a full flat spin. */
+    var key=tilted?(zKnown?"tilted":"tiltedFlatOnly")
+      :calibrating?(calPhase===2?"cal2":"cal")
+      :(magState==="live"&&!calOffset)?"uncal"
+      :"flat";
+    if(key===lastGuidance)return;
+    lastGuidance=key;
+    holdFlatEl.classList.toggle("tilted",tilted||key==="uncal");
+    holdFlatEl.textContent=key==="tilted"
+      ?"Tilted \u2014 hold flat, top edge forward"
+      :key==="tiltedFlatOnly"
+        ?"Tilted \u2014 tilt skews heading, hold flatter"
+        :key==="cal"
+          ?"Calibrating \u2014 spin flat a full turn"
+          :key==="cal2"
+            ?"Calibrating \u2014 tilt in a slow figure-8"
+            :key==="uncal"
+              ?"Not calibrated \u2014 tap Calibrate, spin flat"
+              :"Top edge forward \u2014 hold flat like a tray";
+  }
+  function showCalib(){calibBtn.classList.remove("hidden");}
+  function hideCalib(){calibBtn.classList.add("hidden");}
+
+  /* rawDeg is the heading of the Charm's top edge, or null when the
+     top edge is near vertical (held upright) and its horizontal
+     projection is too small to trust. A null reading still proves
+     the sensor is alive: it keeps the feed fresh and holds the last
+     heading steady instead of letting the dial spin.
+
+     Source arbitration, verified on the real Charm (flat, tilt ~0.5
+     degrees): pointed ahead, heading 42.6 from both the
+     magnetometer and the quaternion; spun 180 degrees flat,
+     51.1 / 51.2. The heading formulas
+     sweep 1:1 on ideal device-frame data, so this is not a formula
+     bug: the delivered field carries the device-fixed hard-iron
+     offset described above, so the field direction barely moves as
+     the Charm spins. The calibration learns that offset from a flat
+     spin and the heading is computed from the corrected field.
+     Until an offset exists the magnetometer heading is not
+     presented as north. The corrected magnetometer (tilt-compensated
+     with the accelerometer gravity vector) drives at every tilt
+     where the top-edge projection is trustworthy; the quaternion,
+     fused from the same biased field, is only a fallback if the
+     magnetometer is unavailable or goes stale. A relative-yaw
+     heading is never accepted as north. */
+  function onHeading(rawDeg,tilt,source){
+    var now=Date.now();
+    var isMag=source==="Magnetometer";
+    var isQuat=source==="AbsoluteOrientationSensor";
+    if(isMag){lastMagAt=now;magState="live";}
+    if(isQuat){lastQuatAt=now;absoluteState="live";}
+
+    var drive;
+    if(isMag){
+      drive=true;
+    }else if(isQuat){
+      drive=magState==="unavailable"||now-lastMagAt>1500;
+      /* Magnetometer not heard from yet on a fresh attempt: give it
+         a moment before trusting the quaternion heading that is
+         known to stick. */
+      if(magState==="unknown"&&!lastMagAt&&
+          now-attemptStart<1500)drive=false;
+    }else{
+      /* deviceorientationabsolute: only when both Generic Sensor
+         sources are stale. */
+      drive=now-lastMagAt>2000&&now-lastQuatAt>2000;
+    }
+    if(!drive){
+      /* Cross-check only: keep tilt/guidance honest, but the dial
+         and readout stay with the driving source. */
+      if(isNum(tilt)){tiltNow=tilt;setGuidance();}
+      return;
+    }
+    if(source!==lastDriver){prevRaw=null;lastDriver=source;}
+    lastFresh=now;
+    heldNow=rawDeg===null;
+    if(isNum(tilt))tiltNow=tilt;
+    attemptResolved=true;
+    hideCalib();
+    noSensorEl.classList.add("hidden");
+    setGuidance();
+
+    if(isMag&&!calOffset){
+      /* Uncalibrated: the raw field direction is the Charm's own
+         magnets, not north. Keep the feed fresh, but park the dial
+         and say so instead of faking a heading. (The first-run
+         calibration prompt is raised by the magnetometer handler.) */
+      needle.classList.remove("live");
+      labelsG.classList.remove("live");
+      if(readingEl.textContent!=="NOT CALIBRATED"){
+        readingEl.textContent="NOT CALIBRATED";
+        readingEl.className="long";
+      }
+      prevRaw=null;
+      return;
+    }
+
+    if(rawDeg===null){
+      /* Upright: hold the last heading. If we have never had one,
+         the readout stays dashes — no invented heading. */
+      prevRaw=null;
+      return;
+    }
+    needle.classList.add("live");
+    labelsG.classList.add("live");
+
+    /* Fixed north offset on top of the corrected heading: smoothing,
+       dial, and readout all work in offset space so they agree. */
+    var raw=offsetHeading(norm(rawDeg));
+
+    /* Wild teleports (far faster than a hand can turn) mean the
+       magnetometer needs calibrating. A jump-size threshold, not
+       degrees/sec, so 60 Hz magnetometer noise can't trip it. */
+    if(prevRaw!==null&&!calibrating){
+      var dt=(now-prevRawAt)/1000;
+      if(dt>0&&dt<0.3&&Math.abs(shortest(raw-prevRaw))>60){
+        wildHits.push(now);
+        wildHits=wildHits.filter(function(t){return now-t<3000;});
+        if(wildHits.length>=3)showCalib();
+      }
+    }
+    prevRaw=raw;prevRawAt=now;
+
+    if(smoothed===null){
+      smoothed=raw;target=raw;displayed=raw;
+      headingMoving=true;stillSince=0;errEma=0;velEma=0;
+    }else{
+      /* Strong circular low-pass on the final (offset-space)
+         heading, so the dial and readout move together. shortest()
+         makes the average wrap-aware: 359 -> 1 is +2 degrees, never
+         a swing through 180. The time constant adapts to the error:
+         tau ~550ms when the sensor is within a few degrees (held
+         still, so fast jitter is mostly absorbed), shrinking to
+         ~70ms on a large error, so a deliberate turn is followed
+         within about a second instead of lagging far behind. The
+         slew cap keeps one wild sample from yanking the needle.
+         Time-based throughout, so the feel is the same at 10, 30,
+         or 60 readings a second. */
+      var dtS=prevSmoothAt?
+        Math.max(0.001,Math.min(0.25,(now-prevSmoothAt)/1000)):0.016;
+      var err=shortest(raw-smoothed);
+      var tau=0.07+0.48*Math.exp(-Math.abs(err)/6);
+      var step=err*(1-Math.exp(-dtS/tau));
+      var maxStep=240*dtS;
+      if(step>maxStep)step=maxStep;
+      else if(step<-maxStep)step=-maxStep;
+      var prevSmoothed=smoothed;
+      smoothed=norm(smoothed+step);
+      errEma+=(err-errEma)*(1-Math.exp(-dtS/0.35));
+      velEma+=(shortest(smoothed-prevSmoothed)/dtS-velEma)*
+        (1-Math.exp(-dtS/0.25));
+
+      /* Deadband with hysteresis: once settled, the target stays
+         frozen until the smoothed heading has really moved 3+
+         degrees, so tiny wobbles move neither the dial nor the
+         number. While moving, the target tracks the smoothed
+         heading every reading; when the sensor is back in agreement
+         with it and barely moving for 300ms, the turn is over and
+         the target freezes at the settled heading (errEma/2 nudges
+         it toward where the low-pass was converging). */
+      if(!headingMoving&&
+          Math.abs(shortest(smoothed-target))>=3){
+        headingMoving=true;
+        stillSince=0;
+      }
+      if(headingMoving){
+        target=smoothed;
+        if(Math.abs(errEma)<=0.5&&Math.abs(velEma)<=2.5){
+          if(!stillSince)stillSince=now;
+          else if(now-stillSince>=300){
+            headingMoving=false;
+            stillSince=0;
+            target=norm(smoothed+errEma*0.5);
+          }
+        }else stillSince=0;
+      }
+    }
+    prevSmoothAt=now;
+  }
+
+  /* Heading = where the TOP edge of the Charm (the camera end)
+     points, projected onto the horizontal plane. That is the
+     direction the user faces when the Charm is held flat like a
+     tray, and rotating the tray rotates this projection 1:1. The
+     screen-out axis is never the heading reference: flat, it points
+     at the sky and its projection does not move as the tray turns;
+     upright, it sweeps the horizon and would spin the dial. It is
+     used only to measure tilt from flat.
+
+     Below this projection length the top edge is within ~20 degrees
+     of vertical (held upright), the projected direction is mostly
+     noise, and the caller holds the last heading. */
+  var MIN_TOP_PROJECTION=0.35;
+
+  /* AbsoluteOrientationSensor quaternion [x,y,z,w] rotates device
+     axes into Earth axes (x=east, y=north, z=up). Device axes:
+     +x right edge, +y top edge, +z out of the screen. The top edge
+     in Earth coords is the +y column of that rotation:
+       east  = 2(xy - wz)
+       north = 1 - 2(x^2 + z^2)
+     Flat with the top edge pointing north is the identity
+     quaternion and gives 0; flat with the top edge pointing east
+     gives 90; upright (top edge at the sky) gives a near-zero
+     projection and a null heading, so the dial holds steady. */
+  function headingFromQuaternion(q){
+    var x=q[0],y=q[1],z=q[2],w=q[3];
+    if(!isFinite(x+y+z+w))return null;
+    var topEast=2*(x*y-w*z);
+    var topNorth=1-2*(x*x+z*z);
+    /* Tilt of the screen from flat: the screen-out (+z) column's up
+       component is cos(tilt). Tilt only — never the heading. */
+    var screenUp=1-2*(x*x+y*y);
+    var tilt=Math.acos(Math.max(-1,Math.min(1,Math.abs(screenUp))))*180/Math.PI;
+    if(Math.hypot(topEast,topNorth)<MIN_TOP_PROJECTION){
+      return {heading:null,tilt:tilt};
+    }
+    return {
+      heading:norm(Math.atan2(topEast,topNorth)*180/Math.PI),
+      tilt:tilt
+    };
+  }
+
+  /* Hard-iron calibration engine.
+     Phase 1: spin flat through a full circle. The horizontal Earth
+     field traces a circle centred on the offset, so a least-squares
+     (Kasa) circle fit over near-flat samples gives offset x/y and
+     the field radius; angular coverage of that circle is the
+     progress bar. Phase 2: tilt/roll in a slow figure-8 so z sweeps;
+     with x/y frozen, the sphere equation is linear in offset z and a
+     regression learns it, which is what makes tilt compensation
+     honest. A figure-8 from the start is also accepted: a
+     least-squares sphere fit over all samples then gives all three
+     axes at once. Phase 2 can be skipped ("Done — flat only"): the
+     heading is then exact flat, guidance warns early when tilted,
+     and z stays null until a figure-8 calibration. The offset
+     persists in localStorage across reloads. Until an offset
+     exists, no heading is presented as north. */
+  var CAL_KEY="compass.hardIron.v1";
+
+  function updateCalBtn(){
+    calBtn.textContent=calOffset?"Recalibrate":"Calibrate";
+  }
+  function loadCalOffset(){
+    try{
+      var raw=window.localStorage.getItem(CAL_KEY);
+      if(raw){
+        var o=JSON.parse(raw);
+        if(o&&isNum(o.x)&&isNum(o.y)&&isNum(o.r)&&o.r>0){
+          calOffset={
+            x:o.x,y:o.y,z:isNum(o.z)?o.z:null,
+            r:o.r,at:isNum(o.at)?o.at:0
+          };
+        }
+      }
+    }catch(e){/* storage unavailable: calibrate each session */}
+    updateCalBtn();
+  }
+  function saveCalOffset(){
+    try{
+      window.localStorage.setItem(CAL_KEY,JSON.stringify(calOffset));
+    }catch(e){/* offset still applies for this session */}
+  }
+
+  /* Small dense linear solver (Gaussian elimination, partial
+     pivoting) for the least-squares normal equations. */
+  function solveLinear(A,b){
+    var n=b.length,M=[],i,j,k;
+    var scale=0;
+    for(i=0;i<n;i++){
+      M.push(A[i].slice());M[i].push(b[i]);
+      for(j=0;j<n;j++)scale=Math.max(scale,Math.abs(A[i][j]));
+    }
+    for(k=0;k<n;k++){
+      var piv=k;
+      for(i=k+1;i<n;i++){
+        if(Math.abs(M[i][k])>Math.abs(M[piv][k]))piv=i;
+      }
+      if(Math.abs(M[piv][k])<1e-10*(1+scale))return null;
+      var tmp=M[k];M[k]=M[piv];M[piv]=tmp;
+      for(i=k+1;i<n;i++){
+        var f=M[i][k]/M[k][k];
+        for(j=k;j<=n;j++)M[i][j]-=f*M[k][j];
+      }
+    }
+    var x=new Array(n);
+    for(i=n-1;i>=0;i--){
+      var s=M[i][n];
+      for(j=i+1;j<n;j++)s-=M[i][j]*x[j];
+      x[i]=s/M[i][i];
+    }
+    return x;
+  }
+  function leastSquares(rows,b){
+    var n=rows[0].length,A=[],v=[],i,j,k;
+    for(i=0;i<n;i++){A.push(new Array(n).fill(0));v.push(0);}
+    for(k=0;k<rows.length;k++){
+      for(i=0;i<n;i++){
+        v[i]+=rows[k][i]*b[k];
+        for(j=0;j<n;j++)A[i][j]+=rows[k][i]*rows[k][j];
+      }
+    }
+    return solveLinear(A,v);
+  }
+  function axisRanges(pts){
+    var min=[Infinity,Infinity,Infinity];
+    var max=[-Infinity,-Infinity,-Infinity];
+    pts.forEach(function(p){
+      for(var i=0;i<3;i++){
+        if(p[i]<min[i])min[i]=p[i];
+        if(p[i]>max[i])max[i]=p[i];
+      }
+    });
+    return {
+      min:min,max:max,
+      range:[max[0]-min[0],max[1]-min[1],max[2]-min[2]]
+    };
+  }
+  /* Fraction of 24 angular bins (15 degrees each) around the fitted
+     centre that samples have visited: circle coverage. */
+  function coverageOf(pts,cx,cy){
+    var bins={},filled=0;
+    pts.forEach(function(p){
+      var a=Math.atan2(p[1]-cy,p[0]-cx);
+      var bin=Math.floor((a+Math.PI)/(Math.PI/12))%24;
+      if(!bins[bin]){bins[bin]=true;filled++;}
+    });
+    return filled/24;
+  }
+  /* Kasa circle fit: x^2+y^2 = 2cx*x + 2cy*y + (r^2-cx^2-cy^2). */
+  function fitCircle(pts){
+    if(pts.length<12)return null;
+    var rows=[],b=[];
+    pts.forEach(function(p){
+      rows.push([2*p[0],2*p[1],1]);
+      b.push(p[0]*p[0]+p[1]*p[1]);
+    });
+    var s=leastSquares(rows,b);
+    if(!s)return null;
+    var r2=s[2]+s[0]*s[0]+s[1]*s[1];
+    if(!(r2>0))return null;
+    var r=Math.sqrt(r2),err=0;
+    pts.forEach(function(p){
+      var d=Math.hypot(p[0]-s[0],p[1]-s[1])-r;
+      err+=d*d;
+    });
+    return {x:s[0],y:s[1],r:r,residual:Math.sqrt(err/pts.length)};
+  }
+  /* Kasa sphere fit over tumbling (figure-8) samples. */
+  function fitSphere(pts){
+    if(pts.length<40)return null;
+    var rows=[],b=[];
+    pts.forEach(function(p){
+      rows.push([2*p[0],2*p[1],2*p[2],1]);
+      b.push(p[0]*p[0]+p[1]*p[1]+p[2]*p[2]);
+    });
+    var s=leastSquares(rows,b);
+    if(!s)return null;
+    var r2=s[3]+s[0]*s[0]+s[1]*s[1]+s[2]*s[2];
+    if(!(r2>0))return null;
+    var R=Math.sqrt(r2),err=0;
+    pts.forEach(function(p){
+      var d=Math.hypot(p[0]-s[0],p[1]-s[1],p[2]-s[2])-R;
+      err+=d*d;
+    });
+    return {
+      x:s[0],y:s[1],z:s[2],R:R,
+      residual:Math.sqrt(err/pts.length)
+    };
+  }
+  /* With offset x/y known, the sphere equation is linear in offset
+     z: (x-cx)^2+(y-cy)^2+z^2 = 2*cz*z + (R^2-cz^2). Regressing the
+     left side on z gives cz and its standard error, so phase 2
+     completes on evidence, not a timer. */
+  function fitOffsetZ(pts,cx,cy){
+    var n=pts.length;
+    if(n<40)return null;
+    var zm=0,ym=0,ys=[];
+    pts.forEach(function(p){
+      var y=(p[0]-cx)*(p[0]-cx)+(p[1]-cy)*(p[1]-cy)+p[2]*p[2];
+      ys.push(y);zm+=p[2];ym+=y;
+    });
+    zm/=n;ym/=n;
+    var szz=0,szy=0,zMin=Infinity,zMax=-Infinity;
+    pts.forEach(function(p,i){
+      szz+=(p[2]-zm)*(p[2]-zm);
+      szy+=(p[2]-zm)*(ys[i]-ym);
+      if(p[2]<zMin)zMin=p[2];
+      if(p[2]>zMax)zMax=p[2];
+    });
+    if(szz<1)return null;
+    var slope=szy/szz,cz=slope/2,d=ym-slope*zm;
+    var err=0;
+    pts.forEach(function(p,i){
+      var e=ys[i]-(slope*p[2]+d);
+      err+=e*e;
+    });
+    var s2=err/Math.max(1,n-2);
+    var r2=d+cz*cz;
+    return {
+      z:cz,R:r2>0?Math.sqrt(r2):0,
+      se:Math.sqrt(s2/szz)/2,rz:zMax-zMin
+    };
+  }
+
+  function updateCalOverlay(progress){
+    var pct=Math.round(Math.min(0.99,progress||0)*100);
+    calBar.style.width=pct+"%";
+    calPct.textContent=pct+"%";
+    if(calSamples.length===0&&magState!=="live"){
+      calTitle.textContent="Calibrate \u2014 waiting";
+      calText.textContent=
+        "Waiting for the magnetometer\u2026\n"+
+        "Lay the Charm flat, top edge\npointing away from you.";
+    }else if(calPhase===2){
+      calTitle.textContent="Calibrate \u2014 figure-8";
+      calText.textContent=
+        "Flat spin learned. Now tilt and\n"+
+        "roll it slowly in a figure-8.\n"+
+        "Or tap Done to use it flat only.";
+    }else{
+      calTitle.textContent="Calibrate \u2014 spin flat";
+      calText.textContent=
+        "Lay the Charm flat and spin it\n"+
+        "slowly through a full circle.\n"+
+        "A slow figure-8 works too.";
+    }
+    calCancel.textContent=
+      calPhase===2?"Done \u2014 flat only":"Cancel";
+  }
+
+  function startCalibration(){
+    if(calibrating)return;
+    clearTimeout(calDoneTimer);
+    hideCalib();
+    noSensorEl.classList.add("hidden");
+    if(!started||Date.now()-lastFresh>2000)beginAttempt();
+    calibrating=true;
+    calPhase=1;
+    calSamples=[];
+    calFrozenXY=null;
+    calFit=null;
+    calLastSample=null;
+    calLastEval=0;
+    calOverlay.classList.remove("hidden");
+    calOverlay.classList.remove("done");
+    lastGuidance=null;
+    setGuidance();
+    updateCalOverlay(0);
+  }
+
+  function cancelCalibration(){
+    clearTimeout(calDoneTimer);
+    calibrating=false;
+    calSamples=[];
+    calFit=null;
+    calFrozenXY=null;
+    calOverlay.classList.add("hidden");
+    lastGuidance=null;
+    setGuidance();
+  }
+
+  function finishCalibration(offset,full){
+    calibrating=false;
+    calOffset={
+      x:offset.x,y:offset.y,
+      z:isNum(offset.z)?offset.z:null,
+      r:offset.r,at:Date.now()
+    };
+    saveCalOffset();
+    updateCalBtn();
+    calSamples=[];
+    calFit=null;
+    calFrozenXY=null;
+    prevRaw=null;wildHits=[];
+    hideCalib();
+    calOverlay.classList.remove("hidden");
+    calOverlay.classList.add("done");
+    calTitle.textContent="Calibrated";
+    calText.textContent=full
+      ?"Saved. Hold flat like a tray,\ntop edge forward."
+      :"Saved (flat only). Hold flat\n"+
+       "like a tray. Recalibrate with a\n"+
+       "figure-8 for tilted use.";
+    calBar.style.width="100%";
+    calPct.textContent="100%";
+    calCancel.textContent="Done";
+    lastGuidance=null;
+    setGuidance();
+    clearTimeout(calDoneTimer);
+    calDoneTimer=setTimeout(function(){
+      calOverlay.classList.add("hidden");
+    },6000);
+  }
+
+  function zFitAccepted(zf,rz,r){
+    return !!(zf&&rz>=1.6*r&&
+      zf.se<=Math.max(2,0.05*r)&&zf.R>=0.85*r);
+  }
+
+  function evaluateCalibration(){
+    if(!calibrating)return;
+    var all=[],flat=[];
+    calSamples.forEach(function(s){
+      all.push(s.m);
+      if(s.tilt===null||s.tilt<=20)flat.push(s.m);
+    });
+    var allRange=axisRanges(all);
+
+    if(calPhase===2&&calFrozenXY){
+      var zf2=fitOffsetZ(all,calFrozenXY.x,calFrozenXY.y);
+      var prog=Math.min(1,
+        allRange.range[2]/(1.6*calFrozenXY.r));
+      calFit={
+        x:calFrozenXY.x,y:calFrozenXY.y,
+        z:zf2?zf2.z:null,r:calFrozenXY.r,coverage:prog
+      };
+      if(zFitAccepted(zf2,allRange.range[2],calFrozenXY.r)){
+        finishCalibration({
+          x:calFrozenXY.x,y:calFrozenXY.y,
+          z:zf2.z,r:calFrozenXY.r
+        },true);
+        return;
+      }
+      updateCalOverlay(prog);
+      return;
+    }
+
+    /* Phase 1: circle fit over near-flat samples. Until the arc is
+       wide enough for a stable circle fit, the min/max midpoint is
+       the provisional centre. */
+    var flatRange=axisRanges(flat);
+    var fit=null,coverage=0;
+    if(flat.length>=12){
+      var midx=(flatRange.min[0]+flatRange.max[0])/2;
+      var midy=(flatRange.min[1]+flatRange.max[1])/2;
+      coverage=coverageOf(flat,midx,midy);
+      var circ=(flatRange.range[0]>8&&flatRange.range[1]>8)?
+        fitCircle(flat):null;
+      if(circ&&coverage>=0.4&&circ.r>=4&&
+          Math.abs(circ.x-midx)<=flatRange.range[0]&&
+          Math.abs(circ.y-midy)<=flatRange.range[1]){
+        fit=circ;
+        coverage=coverageOf(flat,fit.x,fit.y);
+      }else{
+        fit={
+          x:midx,y:midy,
+          r:Math.max(1,(flatRange.range[0]+flatRange.range[1])/4),
+          residual:null
+        };
+      }
+    }
+
+    /* Sphere fit: a figure-8 from the start (or tilting early)
+       sweeps all three axes and can finish in one motion. */
+    var sphere=null,sphereCoverage=0;
+    if(all.length>=100&&allRange.range[2]>=30){
+      var sp=fitSphere(all);
+      if(sp&&sp.R>=4&&sp.residual<=0.08*sp.R&&
+          Math.min(allRange.range[0],allRange.range[1],
+                   allRange.range[2])>=0.55*sp.R){
+        sphere=sp;
+        sphereCoverage=coverageOf(all,sp.x,sp.y);
+      }
+    }
+
+    var zFit=null;
+    if(fit&&all.length>=60){
+      var zf=fitOffsetZ(all,fit.x,fit.y);
+      if(zFitAccepted(zf,allRange.range[2],fit.r))zFit=zf;
+    }
+
+    if(fit){
+      calFit={
+        x:fit.x,y:fit.y,
+        z:zFit?zFit.z:(sphere?sphere.z:null),
+        r:fit.r,coverage:coverage
+      };
+    }else if(sphere){
+      calFit={
+        x:sphere.x,y:sphere.y,z:sphere.z,
+        r:sphere.R,coverage:sphereCoverage
+      };
+    }
+
+    var flatDone=!!(fit&&coverage>=22/24&&
+      flat.length>=60&&fit.r>=4&&
+      Math.min(flatRange.range[0],flatRange.range[1])>=
+        0.6*Math.max(flatRange.range[0],flatRange.range[1]));
+
+    if(sphere&&sphereCoverage>=22/24&&(!flatDone||!zFit)){
+      finishCalibration({
+        x:sphere.x,y:sphere.y,z:sphere.z,
+        r:fit?fit.r:sphere.R
+      },true);
+      return;
+    }
+    if(flatDone){
+      if(zFit){
+        finishCalibration(
+          {x:fit.x,y:fit.y,z:zFit.z,r:fit.r},true);
+        return;
+      }
+      calFrozenXY={x:fit.x,y:fit.y,r:fit.r};
+      calPhase=2;
+      lastGuidance=null;
+      setGuidance();
+      evaluateCalibration(); /* phase-2 branch sets progress */
+      return;
+    }
+    updateCalOverlay(coverage);
+  }
+
+  function addCalSample(m,tilt){
+    var now=Date.now();
+    if(calLastSample){
+      var dx=m[0]-calLastSample[0];
+      var dy=m[1]-calLastSample[1];
+      var dz=m[2]-calLastSample[2];
+      if(Math.hypot(dx,dy,dz)<1&&now-calLastSampleAt<200){
+        return;
+      }
+    }
+    calLastSample=m.slice();
+    calLastSampleAt=now;
+    calSamples.push({m:m.slice(),tilt:isNum(tilt)?tilt:null});
+    if(calSamples.length>3000){
+      calSamples=calSamples.filter(function(_,i){return i%2===0;});
+    }
+    if(now-calLastEval>=120){
+      calLastEval=now;
+      evaluateCalibration();
+    }
+  }
+
+  /* Subtract the hard-iron offset. When z was never learned
+     (flat-only calibration), the heading vector's z is 0, not the
+     raw z: feeding the raw ~+310 device-fixed component into tilt
+     compensation would swamp the ~46-unit Earth signal at any tilt,
+     while 0 is exact when flat and far less wrong when tilted
+     (guidance warns early instead). */
+  function correctedVec(m,offset){
+    if(!offset)return m.slice();
+    return [m[0]-offset.x,m[1]-offset.y,
+      isNum(offset.z)?m[2]-offset.z:0];
+  }
+
+  loadCalOffset();
+
+  /* Magnetometer heading, tilt-compensated with the accelerometer
+     gravity vector. Input is the hard-iron corrected field from
+     correctedVec(). Device axes as above: +x right edge, +y top
+     edge, +z out of the screen. The accelerometer at rest reads +g
+     along "up" in device coords, so up = a/|a|. Project the
+     magnetic field onto the horizontal plane (remove its up
+     component): that horizontal component points at magnetic north.
+     Project the top edge (+y) onto the same plane; the heading is
+     its angle clockwise from north, via east = north x up. Flat,
+     this reduces to atan2(-mx, my) and sweeps 0-360 as the Charm is
+     spun on a table. Upright (top edge near vertical) the projection
+     vanishes and the heading is null, so the dial holds instead of
+     spinning. */
+  function headingFromMagnetometer(m,a){
+    if(!m||!isFinite(m[0]+m[1]+m[2]))return null;
+    var up=null,tilt=null;
+    if(a){
+      var am=Math.hypot(a[0],a[1],a[2]);
+      if(am>1){
+        up=[a[0]/am,a[1]/am,a[2]/am];
+        tilt=Math.acos(Math.max(-1,Math.min(1,up[2])))*180/Math.PI;
+      }
+    }
+    if(!up){
+      /* No gravity vector yet: flat formula, still sweeps. */
+      if(Math.hypot(m[0],m[1])<1e-6)return {heading:null,tilt:null};
+      return {
+        heading:norm(Math.atan2(-m[0],m[1])*180/Math.PI),
+        tilt:null
+      };
+    }
+    var mdotu=m[0]*up[0]+m[1]*up[1]+m[2]*up[2];
+    var mh=[m[0]-mdotu*up[0],m[1]-mdotu*up[1],m[2]-mdotu*up[2]];
+    var mhm=Math.hypot(mh[0],mh[1],mh[2]);
+    if(mhm<1e-6)return {heading:null,tilt:tilt};
+    var n=[mh[0]/mhm,mh[1]/mhm,mh[2]/mhm]; /* magnetic north, device coords */
+    /* Top edge (+y) projected onto the horizontal plane. */
+    var t=[-up[1]*up[0],1-up[1]*up[1],-up[1]*up[2]];
+    if(Math.hypot(t[0],t[1],t[2])<MIN_TOP_PROJECTION){
+      return {heading:null,tilt:tilt};
+    }
+    var e=[ /* east = north x up, device coords */
+      n[1]*up[2]-n[2]*up[1],
+      n[2]*up[0]-n[0]*up[2],
+      n[0]*up[1]-n[1]*up[0]
+    ];
+    return {
+      heading:norm(Math.atan2(
+        t[0]*e[0]+t[1]*e[1]+t[2]*e[2],
+        t[0]*n[0]+t[1]*n[1]+t[2]*n[2]
+      )*180/Math.PI),
+      tilt:tilt
+    };
+  }
+
+  /* Raw magnetometer at 60 Hz: the primary heading source.
+     Permission name is 'magnetometer'; querying it never prompts,
+     and start() is attempted regardless so a bridge that ignores
+     the Permissions API still delivers. */
+  var magSensor=null;
+  var lastAccel=null,lastAccelAt=0;
+  var permQueried=false;
+  function querySensorPermissions(){
+    if(permQueried||!navigator.permissions||
+        typeof navigator.permissions.query!=="function")return;
+    permQueried=true;
+    ["magnetometer","accelerometer","gyroscope"].forEach(function(name){
+      try{
+        var p=navigator.permissions.query({name:name});
+        if(p&&typeof p.catch==="function")p.catch(function(){});
+      }catch(e){/* unknown permission name on this bridge */}
+    });
+  }
+  /* Platforms that gate orientation events behind a permission
+     prompt: ask in the background when the game opens (the menu tap
+     that opened it is the user gesture). Denial is not fatal here —
+     the Generic Sensor sources are primary, and if nothing at all
+     delivers the watchdog shows the honest no-sensor screen. */
+  function requestOrientationPermission(){
+    try{
+      if(typeof DeviceOrientationEvent!=="undefined"&&
+          typeof DeviceOrientationEvent.requestPermission==="function"){
+        var p=DeviceOrientationEvent.requestPermission();
+        if(p&&typeof p.catch==="function")p.catch(function(){});
+      }
+    }catch(e){/* no permission gate on this platform */}
+  }
+
+  function startMagnetometer(){
+    if(typeof window.Magnetometer!=="function"){
+      magState="unavailable";
+      return false;
+    }
+    try{
+      if(!magSensor){
+        magSensor=new window.Magnetometer({frequency:60});
+        magSensor.addEventListener("reading",function(){
+          if(!entered)return;
+          if(!isNum(magSensor.x)||!isNum(magSensor.y)||
+              !isNum(magSensor.z))return;
+          var mag=[magSensor.x,magSensor.y,magSensor.z];
+          magState="live";
+          var a=(lastAccel&&Date.now()-lastAccelAt<500)?
+            lastAccel:null;
+          var tilt=null;
+          if(a){
+            var am=Math.hypot(a[0],a[1],a[2]);
+            if(am>1){
+              tilt=Math.acos(Math.max(-1,Math.min(1,
+                a[2]/am)))*180/Math.PI;
+            }
+          }
+          if(calibrating)addCalSample(mag,tilt);
+
+          /* The dial drives from the applied offset until a new one
+             is finished (and stays parked, NOT CALIBRATED, if there
+             is no applied offset yet — the provisional fit only
+             feeds the calibration progress). */
+          var driveOffset=calOffset||(calibrating?calFit:null);
+          var r=headingFromMagnetometer(correctedVec(mag,driveOffset),a);
+          if(r)onHeading(r.heading,r.tilt,"Magnetometer");
+
+          /* First run with no stored offset: prompt the calibration
+             spin instead of presenting the raw, device-dominated
+             heading as north. No tap needed to get here — opening
+             the game started the sensors. */
+          if(!calOffset&&!calibrating&&!calAutoPrompted){
+            calAutoPrompted=true;
+            startCalibration();
+          }
+        });
+        magSensor.addEventListener("error",function(){
+          if(magState!=="live")magState="unavailable";
+        });
+      }
+      magSensor.start();
+      return true;
+    }catch(e){
+      magState="unavailable";
+      magSensor=null;
+      return false;
+    }
+  }
+
+  /* Gravity vector for tilt compensation and tilt guidance comes
+     from the shared SensorHub accelerometer — Compass must NOT
+     create its own Accelerometer. A second, device-frame
+     subscription is what broke tilt steering in every other game
+     after a Compass visit, and stop-and-recreate restarts could
+     not repair the shared stream on the real Charm (see SensorHub).
+     The hub feed is device-frame, exactly the axes the
+     magnetometer math expects (+x right edge, +y top edge, +z
+     out of the screen), so the gravity vector is used as-is —
+     no screen-rotation conversion. */
+  function onHubAccel(x,y,z){
+    if(!entered)return;
+    if(!isNum(x)||!isNum(y)||!isNum(z))return;
+    lastAccel=[x,y,z];
+    lastAccelAt=Date.now();
+    var am=Math.hypot(x,y,z);
+    if(am>1){
+      tiltNow=Math.acos(Math.max(-1,Math.min(1,
+        z/am)))*180/Math.PI;
+      setGuidance();
+    }
+  }
+
+  /* AbsoluteOrientationSensor is a fallback heading source only
+     (the magnetometer drives whenever it is live), so it is not
+     subscribed at all in normal operation: one less fusion stream
+     reconfiguring the shared accel/gyro on the bridge. It starts
+     only if the magnetometer is unavailable or has gone stale. */
+  function maybeStartAbsolute(){
+    var magStale=!lastMagAt||Date.now()-lastMagAt>4000;
+    if(magState!=="unavailable"&&!magStale)return;
+    startAbsolute();
+  }
+  function startAbsolute(){
+    if(typeof window.AbsoluteOrientationSensor!=="function"){
+      absoluteState="unavailable";
+      return false;
+    }
+    try{
+      if(!sensor){
+        try{
+          /* Device frame: axes fixed to the Charm itself, so +y is
+             always the camera end regardless of screen rotation. */
+          sensor=new window.AbsoluteOrientationSensor({
+            frequency:30,referenceFrame:"device"
+          });
+        }catch(e){
+          sensor=new window.AbsoluteOrientationSensor({frequency:30});
+        }
+        sensor.addEventListener("reading",function(){
+          if(!entered||!sensor.quaternion)return;
+          var r=headingFromQuaternion(sensor.quaternion);
+          /* r.heading is null while held upright: onHeading holds
+             the last heading and keeps the feed fresh. Flat, this
+             is a cross-check only; the magnetometer drives. */
+          if(r)onHeading(r.heading,r.tilt,"AbsoluteOrientationSensor");
+        });
+        sensor.addEventListener("error",function(){
+          if(absoluteState!=="live")absoluteState="unavailable";
+        });
+      }
+      sensor.start();
+      return true;
+    }catch(e){
+      absoluteState="unavailable";
+      sensor=null;
+      return false;
+    }
+  }
+
+  /* Fallback: deviceorientationabsolute only — a plain (relative)
+     deviceorientation heading is never accepted as north. Same
+     top-edge projection as the quaternion path: for the Euler
+     angles (alpha about the screen-out axis, then beta, then
+     gamma), the top edge's horizontal projection is
+       east  = -cos(beta) * sin(alpha)
+       north =  cos(beta) * cos(alpha)
+     Flat (beta = 0) this is the familiar heading = 360 - alpha,
+     and rotating the tray moves it 1:1. Upright (beta near +/-90)
+     the projection shrinks to nothing, so the heading is null and
+     the dial holds instead of spinning with alpha. */
+  function onOrientationAbsolute(e){
+    if(!entered||e.absolute===false)return;
+    var hasAlpha=isNum(e.alpha),hasBeta=isNum(e.beta),
+        hasGamma=isNum(e.gamma);
+    var cosBeta=hasBeta?Math.cos(e.beta*Math.PI/180):null;
+    /* Tilt from flat: screen-out up component is cos(beta)*cos(gamma). */
+    var tilt=null;
+    if(hasBeta){
+      var screenUp=cosBeta*(hasGamma?Math.cos(e.gamma*Math.PI/180):1);
+      tilt=Math.acos(Math.max(-1,Math.min(1,Math.abs(screenUp))))*180/Math.PI;
+    }
+    var upright=hasBeta&&Math.abs(cosBeta)<MIN_TOP_PROJECTION;
+    var heading,have=false,source="deviceorientationabsolute";
+    if(isNum(e.webkitCompassHeading)){
+      /* Already a top-edge heading; still hold it while upright. */
+      heading=upright?null:e.webkitCompassHeading;
+      source="webkitCompassHeading";
+      have=true;
+    }else if(hasAlpha&&hasBeta){
+      if(upright){
+        heading=null;
+      }else{
+        var alphaRad=e.alpha*Math.PI/180;
+        heading=norm(Math.atan2(
+          -cosBeta*Math.sin(alphaRad),
+          cosBeta*Math.cos(alphaRad)
+        )*180/Math.PI);
+      }
+      have=true;
+    }else if(hasAlpha){
+      heading=360-e.alpha;
+      have=true;
+    }
+    if(have)onHeading(heading,tilt,source);
+  }
+  var fallbackAttached=false;
+  function attachFallback(){
+    if(fallbackAttached)return;
+    fallbackAttached=true;
+    window.addEventListener("deviceorientationabsolute",onOrientationAbsolute);
+  }
+  function detachFallback(){
+    if(!fallbackAttached)return;
+    fallbackAttached=false;
+    window.removeEventListener("deviceorientationabsolute",onOrientationAbsolute);
+  }
+
+  function kick(){
+    /* (Re)start every absolute source we have. Safe repeatedly. */
+    attachFallback();
+    querySensorPermissions();
+    if(magSensor){try{magSensor.stop();}catch(e){/* already stopped */}}
+    startMagnetometer();
+    /* Gravity comes from the shared hub; revive it (same objects,
+       never recreated once live) instead of touching a private
+       accelerometer. */
+    SensorHub.ensureAccel();
+    if(sensor){try{sensor.stop();}catch(e){/* already stopped */}}
+    maybeStartAbsolute();
+    lastRestart=Date.now();
+  }
+
+  /* Opening the game is the start: sensors on, permissions asked in
+     the background, dial live as soon as readings land. There is no
+     start button to tap first. */
+  function beginAttempt(){
+    started=true;
+    attemptStart=Date.now();
+    attemptResolved=false;
+    noSensorEl.classList.add("hidden");
+    hideCalib();
+    requestOrientationPermission();
+    kick();
+  }
+
+  /* The jumping-heading hint and the Calibrate/Recalibrate button
+     both run the hard-iron calibration flow. */
+  calibBtn.addEventListener("click",startCalibration);
+  calBtn.addEventListener("click",startCalibration);
+  calCancel.addEventListener("click",function(){
+    if(calibrating&&calPhase===2&&calFrozenXY){
+      /* Accept the flat spin; keep any previously learned z. */
+      finishCalibration({
+        x:calFrozenXY.x,y:calFrozenXY.y,
+        z:calOffset?calOffset.z:null,r:calFrozenXY.r
+      },!!(calOffset&&isNum(calOffset.z)));
+    }else{
+      cancelCalibration();
+    }
+  });
+  $('compassNoSensorRetry').addEventListener("click",beginAttempt);
+
+  /* Re-kick when the game comes back to the foreground. */
+  function rekick(){
+    if(entered&&started&&!document.hidden)kick();
+  }
+  window.addEventListener("pageshow",rekick);
+  window.addEventListener("focus",rekick);
+  document.addEventListener("visibilitychange",rekick);
+  /* Any touch can unstick a stalled feed (sensors wake on touch
+     here). Recovery only — never a required first tap. */
+  view.addEventListener("pointerdown",function(){
+    if(entered&&started&&Date.now()-lastFresh>2000)kick();
+  });
+
+  /* Freshness watchdog: a stalled feed gets restarted, and a silent
+     attempt resolves to the honest no-sensor message when no
+     absolute source exists at all. It never puts a start button in
+     the way — while sources exist but are silent, the dial stays
+     parked with dashes and the feed keeps being retried. */
+  var lastWatchdog=0;
+  function watchdogTick(){
+    var now=Date.now();
+    if(now-lastWatchdog<400)return;
+    lastWatchdog=now;
+    if(!entered||!started)return;
+    var freshAge=lastFresh?now-lastFresh:Infinity;
+
+    if(calibrating){
+      /* The calibration overlay is the prompt; don't cover it with
+         hint/no-sensor UI. Just restart a stalled magnetometer
+         feed so samples keep arriving. */
+      hideCalib();
+      if(((lastMagAt&&now-lastMagAt>4000)||
+           (!lastMagAt&&now-attemptStart>4000))&&
+          now-lastRestart>4000)kick();
+      return;
+    }
+
+    if(freshAge<=2000){
+      /* The quaternion cross-check can mask a dead magnetometer by
+         keeping the feed "fresh" with its stuck flat heading. If
+         the primary source goes stale, restart the sensors to try
+         to bring it back. */
+      if(lastMagAt&&now-lastMagAt>4000&&
+          now-lastRestart>4000)kick();
+      return;
+    }
+
+    if(lastFresh){
+      /* Had a heading this session, feed went stale: hold the last
+         heading on the dial and keep retrying. Only if every
+         absolute source has since reported itself unavailable is
+         this the honest no-sensor dead end. */
+      if(freshAge>8000&&absoluteState==="unavailable"&&
+          magState==="unavailable"){
+        noSensorEl.classList.remove("hidden");
+      }
+      if(now-lastRestart>4000)kick();
+      return;
+    }
+
+    /* No heading yet on this attempt. */
+    if(now-attemptStart>4500&&!attemptResolved){
+      attemptResolved=true;
+      if(absoluteState==="unavailable"&&magState==="unavailable"){
+        /* No magnetometer, no AbsoluteOrientationSensor, and no
+           absolute orientation events: no compass to show. */
+        noSensorEl.classList.remove("hidden");
+      }
+    }
+    if(now-lastRestart>4000&&noSensorEl.classList.contains("hidden"))kick();
+  }
+
+  /* Dial animation: ease displayed toward the deadbanded target.
+     Runs only while the compass view is active. */
+  var rafId=null,watchdogTimer=null;
+  function animate(frameAt){
+    rafId=requestAnimationFrame(animate);
+    /* Drive the freshness watchdog from here too: timers can be
+       throttled in a WebView, but frames run while we're on screen. */
+    watchdogTick();
+    var dtF=(lastFrameAt&&frameAt)?
+      Math.max(0.001,Math.min(0.25,(frameAt-lastFrameAt)/1000)):0.016;
+    if(frameAt)lastFrameAt=frameAt;
+    if(displayed===null||target===null)return;
+    var diff=shortest(target-displayed);
+    if(Math.abs(diff)>0.05){
+      /* Gentle time-based ease into the target (tau ~180ms for the
+         last degrees, ~40ms when far behind), so leaving the
+         deadband glides instead of stepping and the needle never
+         snaps frame to frame. Dial and readout both read this one
+         displayed value. */
+      var tauD=0.04+0.14*Math.exp(-Math.abs(diff)/3);
+      displayed=norm(displayed+diff*(1-Math.exp(-dtF/tauD)));
+    }else displayed=target;
+    if(lastRendered===null||Math.abs(shortest(displayed-lastRendered))>0.05){
+      render(displayed,true);
+      lastRendered=displayed;
+    }
+  }
+
+  function stopSensors(){
+    if(magSensor){try{magSensor.stop();}catch(e){/* already stopped */}}
+    if(sensor){try{sensor.stop();}catch(e){/* already stopped */}}
+    detachFallback();
+  }
+
+  return{
+    /* Opening the game starts the compass immediately: sensors on,
+       calibration prompt only if no offset is stored yet, otherwise
+       straight to the live dial. Same on every re-open. */
+    enter:function(){
+      entered=true;
+      /* Gravity taps the shared SensorHub accel feed; Compass owns
+         only the magnetometer (and, as fallback, the orientation
+         sensor). Nothing here may disturb the hub stream the tilt
+         games steer from. */
+      SensorHub.onAccelTap(onHubAccel);
+      calAutoPrompted=false;
+      lastFrameAt=0;
+      if(rafId===null)rafId=requestAnimationFrame(animate);
+      if(watchdogTimer===null)
+        watchdogTimer=setInterval(watchdogTick,500);
+      beginAttempt();
+    },
+    exit:function(){
+      entered=false;
+      started=false;
+      if(rafId!==null){cancelAnimationFrame(rafId);rafId=null;}
+      if(watchdogTimer!==null){clearInterval(watchdogTimer);watchdogTimer=null;}
+      clearTimeout(calDoneTimer);
+      if(calibrating)cancelCalibration();
+      calOverlay.classList.add("hidden");
+      hideCalib();
+      stopSensors();
+      SensorHub.offAccelTap(onHubAccel);
+      /* Deliberately NO hub stop/restart here: the shared accel
+         stream was never disturbed, so tilt steering in the next
+         game is exactly as healthy as before Compass opened. The
+         previous stop-and-recreate restart is what failed to
+         restore steering on the real Charm. */
+    },
+    snapshot:function(){
+      return{calibrated:!!calOffset,calibrating:calibrating,
+        calPhase:calPhase,
+        heading:displayed===null?null:Math.round(displayed)%360,
+        reading:readingEl.textContent,source:lastDriver||null,
+        held:heldNow,
+        fresh:!!lastFresh&&Date.now()-lastFresh<2000,
+        noSensor:!noSensorEl.classList.contains("hidden"),
+        northOffset:NORTH_OFFSET};
+    }
   };
 })();
 
@@ -19615,7 +21278,7 @@ var Celebrate=(function(){
     else ctx.clearRect(0,0,480,480);
   }
   /* Arrival / party / round-end panels celebrate automatically,
-     whichever game raised them — one wiring point for all 30. */
+     whichever game raised them — one wiring point for all 31. */
   var PANELS={flappyOver:2,simonOver:2,whackOver:2,driverArrive:3,
     fireArrive:3,trainArrive:3,pilotArrive:3,icePartyTitle:3,
     raceFinish:3};
@@ -19771,7 +21434,10 @@ var GAMES=[
    mod:SpiderGame},
   {id:'race',name:'Race Car',desc:'Tilt to steer, hold GAS to race!',bg:'#14532d',
    icon:'<rect x="11" y="1" width="18" height="38" rx="3" fill="#334155"/><rect x="19" y="4" width="2.4" height="6" rx="1.2" fill="#fde047"/><rect x="19" y="30" width="2.4" height="6" rx="1.2" fill="#fde047"/><rect x="6" y="29" width="28" height="5" rx="2.4" fill="#facc15"/><path d="M14 29 L15 13 Q15 8 20 8 Q25 8 25 13 L26 29Z" fill="#dc2626"/><rect x="9" y="6" width="22" height="4.6" rx="2.3" fill="#facc15"/><ellipse cx="20" cy="19" rx="5.4" ry="6.4" fill="#0c4a6e"/><circle cx="20" cy="20" r="3.8" fill="#facc15"/><rect x="18.6" y="8" width="2.8" height="6" fill="#f8fafc"/><circle cx="10" cy="13" r="3" fill="#111827"/><circle cx="30" cy="13" r="3" fill="#111827"/><circle cx="10" cy="26" r="3" fill="#111827"/><circle cx="30" cy="26" r="3" fill="#111827"/><path d="M32 2h7v6h-7z" fill="#f8fafc"/><path d="M32 2h3.5v3H32zM35.5 5H39v3h-3.5z" fill="#111827"/>',
-   mod:RaceGame}
+   mod:RaceGame},
+  {id:'compass',name:'Compass',desc:'Spin the needle, find North!',bg:'#0c2d48',
+   icon:'<circle cx="20" cy="20" r="16.5" fill="#0f2a43"/><circle cx="20" cy="20" r="16.5" fill="none" stroke="#f59e0b" stroke-width="2.6"/><circle cx="20" cy="20" r="12.5" fill="#e0f2fe"/><polygon points="20,8.5 23.4,20 16.6,20" fill="#dc2626"/><polygon points="20,31.5 23.4,20 16.6,20" fill="#cbd5e1"/><circle cx="20" cy="20" r="3.6" fill="#fde68a" stroke="#b45309" stroke-width="1.4"/>',
+   mod:CompassGame}
 ];
 var listEl=$('gameList');
 GAMES.forEach(function(g,idx){
@@ -19845,6 +21511,10 @@ function go(id){
     if(prev&&prev.mod.exit)prev.mod.exit();
   }
   SensorHub.clearHandlers();
+  /* Every sensor game, Compass included, reads the one shared
+     accel feed: if it is stale on entry, revive it (same objects
+     once it has ever delivered) before the game needs it. */
+  if(id)SensorHub.ensureAccel();
   document.querySelectorAll('.view').forEach(function(v){v.classList.remove('active');});
   if(id){
     $('view-'+id).classList.add('active');
@@ -19873,6 +21543,7 @@ var hashGame=location.hash.replace('#','').replace('clip','').replace('/','');
 if(GAMES.some(function(g){return g.id===hashGame;}))go(hashGame);
 /* Small handle for on-device debugging and preview screenshots. */
 window.CharmGames={go:go,audio:AudioEngine,keepAwake:KeepAwake,
+  sensors:SensorHub,
   celebrate:celebrateFX,sparkles:Celebrate.sparkles,
   games:{whoopee:WhoopeeGame,flappy:FlappyGame,
   eight:EightGame,simon:SimonGame,dice:DiceGame,whack:WhackGame,
@@ -19883,7 +21554,8 @@ window.CharmGames={go:go,audio:AudioEngine,keepAwake:KeepAwake,
   doodle:DoodleGame,potato:PotatoGame,freeze:FreezeGame,
   driver:DriverGame,fire:FireGame,train:TrainGame,pilot:PilotGame,
   icecream:IceCreamGame,frog:FrogGame,digger:DiggerGame,
-  rocket:RocketGame,spider:SpiderGame,race:RaceGame}};
+  rocket:RocketGame,spider:SpiderGame,race:RaceGame,
+  compass:CompassGame}};
 })();
 </script>
 </body>
